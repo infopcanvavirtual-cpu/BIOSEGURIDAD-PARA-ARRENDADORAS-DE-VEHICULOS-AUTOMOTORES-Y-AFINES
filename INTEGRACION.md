@@ -13,3 +13,6 @@ Aprobación por unidad: 7/10. El mejor intento se conserva; un intento reprobado
 
 ## Revisión 2026-12-01
 Aprobación por unidad: 8/10 (80%). La nota final del curso se aprueba con 80% (24 de 30 aciertos); aprobar las tres unidades garantiza aprobar el curso. Cada cuestionario permite 2 intentos y se conserva el mejor. Los límites se aplican en la interfaz (`INFOPProgress.PASS`, `INFOPProgress.MAX_ATTEMPTS`, `attemptsLeft()`), pero no son una restricción segura: el backend deberá aplicar la misma política en el servidor. Los intentos guardados antes de esta revisión cuentan para el límite, y una unidad aprobada antes con 7/10 queda como no aprobada.
+
+## Revisión 2026-12-01 (fase 1)
+Las preguntas salen de `data/banco/und-XX.js` (versión 2 del banco). Cada respuesta del registro lleva el `questionId` real del banco (por ejemplo `u01-p03`) y `choice` es el índice de la opción en el orden original del banco, aunque en pantalla se mostraran barajadas. `bankVersion` toma la versión del banco. Los intentos de la versión 1 (ids `u01-q1`…) siguen siendo válidos para el avance.

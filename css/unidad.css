@@ -1,0 +1,23 @@
+/* Estilos de la página de unidad (plantilla maestra). */
+.unidad-contenedor{width:min(1150px,100%);margin-inline:auto;padding:32px 20px 70px}
+*{box-sizing:border-box} body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif} .unidad-hero{background:var(--hero-navy);border-bottom:3px solid var(--yellow);margin-top:24px;padding:clamp(24px,5vw,56px)}
+.unidad-hero p{color:var(--unidad-hero-secundario);max-width:75ch}
+.unidad-hero h1{color:var(--infop-blanco);font-size:clamp(2rem,4vw,3.3rem);line-height:1.15;margin:12px 0 18px}
+.unidad-etiqueta{color:var(--banner-text);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.unidad-etiquetas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.unidad-duracion{padding:7px 15px;border:1px solid var(--unidad-borde);border-radius:100px;background:var(--unidad-superficie);color:var(--unidad-texto)}
+.unidad-seccion{margin-top:36px}
+.unidad-objetivos{padding:20px 28px}
+.unidad-objetivos li{margin:8px 0}
+.unidad-recurso{display:flex;flex-direction:column;gap:10px;text-decoration:none}
+.unidad-recurso .emoji{display:grid;place-items:center;align-self:flex-start;width:42px;height:42px;border-radius:10px;background:var(--pill-bg);color:var(--pill-text);font-size:23px;font-weight:700}
+.unidad-recurso strong{font-size:1.12rem;color:var(--unidad-texto)}
+.unidad-recurso span{color:var(--unidad-secundario)}
+.unidad-recurso em{margin-top:auto;color:var(--unidad-acento);font-style:normal;font-weight:700}
+.unidad-recurso:hover strong,.unidad-recurso:focus-visible strong{text-decoration:underline;text-underline-offset:3px}
+.unidad-recurso:focus-visible,.unidad-volver:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:8px}
+.unidad-nota{margin-top:28px;font-size:.9rem;color:var(--unidad-secundario)}
+.unidad-volver{color:var(--unidad-acento);text-decoration:none;font-weight:600}
+.unidad-volver:hover{text-decoration:underline}
+@media(max-width:600px){.unidad-contenedor{padding:20px 16px 48px}.unidad-hero{padding:22px}.unidad-objetivos{padding:18px 22px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.unidad-recurso{transition:none!important}}

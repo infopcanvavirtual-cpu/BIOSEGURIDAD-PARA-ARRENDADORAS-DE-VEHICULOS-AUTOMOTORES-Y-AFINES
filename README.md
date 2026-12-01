@@ -7,6 +7,7 @@ Proyecto piloto frontend estático. Conserva la navegación de la versión 2.0.
 | Carpeta | Contenido |
 | --- | --- |
 | Raíz (`index.html`, `unidades/`, `css/`, `js/`) | Curso publicado en GitHub Pages e incrustado en Moodle. No se mueve para no romper el enlace. |
+| [`data/`](data/curso.js) | **Datos del curso** (`curso.js`) y bancos de preguntas (`banco/`). Es lo único que cambia para crear otro curso: ver el [manual del virtualizador](docs/08-manual-virtualizador.md). |
 | [`docs/`](docs/README.md) | Documentación: arquitectura, flujo LTI, modelo de datos, evaluación, decisiones y ruta |
 | [`backend/`](backend/README.md) | Servidor Node.js (LTI 1.3, evaluación, monitoreo). En fase 0. |
 
