@@ -1,13 +1,19 @@
 "use strict";
 (() => {
-  const activities = ["presentacion", "material", "juego", "evaluacion"];
-  const units = ["01", "02", "03"];
-  const current = location.pathname.match(/\/und-(0[123])\//)?.[1];
-  const prefix = "infop.bioseguridad.v1.";
+  // Unidades, recursos y reglas salen de data/curso.js; los valores por defecto mantienen la versión anterior.
+  const curso = window.INFOP_CURSO || {};
+  const activities = curso.recursos?.map(r => r.tipo) ?? ["presentacion", "material", "juego", "evaluacion"];
+  const units = curso.unidades?.map(u => u.id) ?? ["01", "02", "03"];
+  const QUESTIONS = curso.evaluacion?.preguntasPorIntento ?? 10;
+  const TOTAL_POINTS = QUESTIONS * units.length;
+  const TOTAL_ACTIVITIES = activities.length * units.length;
+  const fromPath = location.pathname.match(/\/und-(\d{2})\//)?.[1];
+  const current = units.includes(fromPath) ? fromPath : undefined;
+  const prefix = (curso.id ? curso.id.replace(/^infop-/, "infop.") : "infop.bioseguridad") + ".v1.";
   const attemptsPrefix = prefix + "intento.";
   // Reglas de aprobación (revisión 2026-12-01): 8 de 10 por unidad, 2 intentos, se conserva el mejor.
-  const PASS = 8;
-  const MAX_ATTEMPTS = 2;
+  const PASS = curso.evaluacion?.aprobarUnidad ?? 8;
+  const MAX_ATTEMPTS = curso.evaluacion?.intentos ?? 2;
   const temporary = new Map();
   let persistent = true;
   function read(key) {
@@ -29,8 +35,8 @@
       try {
         const a = JSON.parse(read(key));
         if (a?.schemaVersion === 1 && units.includes(a.unitId) && a.attemptId === key.slice(attemptsPrefix.length) &&
-            Number.isInteger(a.correctCount) && a.correctCount >= 0 && a.correctCount <= 10 &&
-            Array.isArray(a.responses) && a.responses.length === 10) result.push(a);
+            Number.isInteger(a.correctCount) && a.correctCount >= 0 && a.correctCount <= QUESTIONS &&
+            Array.isArray(a.responses) && a.responses.length === QUESTIONS) result.push(a);
       } catch { /* Un registro ilegible no impide consultar los demás. */ }
     }
     return result;
@@ -57,14 +63,15 @@
       document.querySelector("main")?.append(msg);
     }
   }
-  function saveQuiz(attemptId, responses, correctCount) {
-    if (!current || !unlocked(current) || responses.length !== 10 || !Number.isInteger(correctCount) || correctCount < 0 || correctCount > 10) return;
+  // responses: lista de {questionId, choice} (banco) o de índices (formato anterior).
+  function saveQuiz(attemptId, responses, correctCount, meta = {}) {
+    if (!current || !unlocked(current) || responses.length !== QUESTIONS || !Number.isInteger(correctCount) || correctCount < 0 || correctCount > QUESTIONS) return;
     const key = attemptsPrefix + attemptId;
     if (!read(key) && attemptsLeft(current) <= 0) { renderizar(); return; }
     if (!read(key)) {
-      const record = {schemaVersion:1, courseId:"infop-bioseguridad", unitId:current,
-        assessmentId:"bio-u" + current, bankVersion:1, attemptId, finishedAt:new Date().toISOString(),
-        responses:responses.map((choice,i) => ({questionId:"u" + current + "-q" + (i+1), choice})),
+      const record = {schemaVersion:1, courseId:curso.id || "infop-bioseguridad", unitId:current,
+        assessmentId:(curso.id || "bio") + "-u" + current, bankVersion:meta.bankVersion ?? 1, attemptId, finishedAt:new Date().toISOString(),
+        responses:responses.map((r,i) => typeof r === "object" ? {questionId:r.questionId, choice:r.choice} : {questionId:"u" + current + "-q" + (i+1), choice:r}),
         correctCount, questionCount:responses.length, syncStatus:"local"};
       write(key, JSON.stringify(record));
       window.dispatchEvent(new CustomEvent("infop:quiz-attempt", {detail:record}));
@@ -83,7 +90,7 @@
     const finished = (activity,unit) => done(activity,unit);
     const counts = Object.fromEntries(units.map(u => [u, activities.filter(a => finished(a,u)).length]));
     const total = Object.values(counts).reduce((sum,n) => sum+n,0);
-    const percent = Math.round(total/12*100);
+    const percent = Math.round(total/TOTAL_ACTIVITIES*100);
     for (const id of ["porcentaje","porcentaje-detalle","porcentaje-lateral"]) {
       const el=document.getElementById(id); if(el) el.textContent=percent+"%";
     }
@@ -92,10 +99,11 @@
     }
     for (const id of ["barra-accesible","barra-detalle-accesible"]) document.getElementById(id)?.setAttribute("aria-valuenow", percent);
     const state=document.getElementById("estado-progreso");
-    if(state) state.textContent=total+" de 12 actividades completadas";
-    document.querySelectorAll("[data-meter]").forEach(el => { el.value=counts[el.dataset.meter]*25; });
+    if(state) state.textContent=total+" de "+TOTAL_ACTIVITIES+" actividades completadas";
+    const unitPercent = n => Math.round(n*100/activities.length);
+    document.querySelectorAll("[data-meter]").forEach(el => { el.value=unitPercent(counts[el.dataset.meter] || 0); });
     document.querySelectorAll("[data-count]").forEach(el => {
-      const n=counts[el.dataset.count]; el.textContent=n*25+" % · "+n+" de 4 actividades";
+      const n=counts[el.dataset.count] || 0; el.textContent=unitPercent(n)+" % · "+n+" de "+activities.length+" actividades";
     });
     document.querySelectorAll("[data-activity]").forEach(el => {
       const completed=finished(el.dataset.activity, el.closest("[data-unit]")?.dataset.unit || current);
@@ -107,12 +115,12 @@
     });
     document.querySelectorAll("[data-grade]").forEach(el => {
       const u=el.dataset.grade;
-      el.textContent=bestByUnit.has(u) ? "Mejor cuestionario: "+best(u)+" de 10 aciertos · Aporte al curso: "+fmt.format(best(u)*100/30)+" puntos" :
+      el.textContent=bestByUnit.has(u) ? "Mejor cuestionario: "+best(u)+" de "+QUESTIONS+" aciertos · Aporte al curso: "+fmt.format(best(u)*100/TOTAL_POINTS)+" puntos" :
         finished("evaluacion",u) ? "Cuestionario anterior sin puntaje guardado. Repite para registrar la nota." : "Cuestionario pendiente";
     });
     document.querySelectorAll("a.unit-card, a[data-unit-link]").forEach(el => {
-      const u=(el.getAttribute("href") || el.dataset.originalHref || "").match(/und-(0[123])/ )?.[1];
-      if(!u) return;
+      const u=(el.getAttribute("href") || el.dataset.originalHref || "").match(/und-(\d{2})/ )?.[1];
+      if(!u || !units.includes(u)) return;
       if(!el.dataset.originalHref) el.dataset.originalHref=el.getAttribute("href");
       const open=unlocked(u); const badge=el.querySelector(".badge");
       if(open) {el.setAttribute("href",el.dataset.originalHref);el.removeAttribute("aria-disabled");}
@@ -121,7 +129,7 @@
       const cta=el.querySelector(".unit-cta"); if(cta) cta.textContent=open?"Abrir unidad →":"Requiere aprobar la unidad anterior";
     });
     const grade=document.querySelector("[data-total-grade]");
-    if(grade) grade.textContent=fmt.format(units.reduce((s,u)=>s+best(u),0)*100/30)+" / 100 puntos";
+    if(grade) grade.textContent=fmt.format(units.reduce((s,u)=>s+best(u),0)*100/TOTAL_POINTS)+" / 100 puntos";
   }
   window.INFOPProgress={done,complete,renderizar,saveQuiz,pendingAttempts,passed,unlocked,attemptsUsed,attemptsLeft,PASS,MAX_ATTEMPTS};
   window.addEventListener("storage",renderizar);

@@ -48,7 +48,8 @@ flowchart TD
 ## Estado actual (versión estática)
 
 Mientras no existe el backend, el curso aplica 8/10 y 2 intentos en el navegador
-(`js/progress.js`). Ese control se puede saltar borrando los datos del navegador y las respuestas
+(`js/progress.js`) y sortea las preguntas del banco en el navegador (`js/evaluacion.js`).
+Las respuestas correctas solo se muestran al aprobar o al agotar los intentos. Ese control se puede saltar borrando los datos del navegador y las respuestas
 correctas están en el HTML: sirve para probar la experiencia, no como evaluación oficial.
 
 ## Pendiente de decidir
