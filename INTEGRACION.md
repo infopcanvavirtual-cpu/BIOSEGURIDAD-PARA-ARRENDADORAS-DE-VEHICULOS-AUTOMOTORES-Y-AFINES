@@ -10,3 +10,6 @@ Use attemptId como clave de idempotencia vinculada al participante y cuestionari
 
 ## Revisión 2026-11-30
 Aprobación por unidad: 7/10. El mejor intento se conserva; un intento reprobado no completa la evaluación. Las unidades posteriores requieren aprobar todas las anteriores. El progreso de recursos sigue separado de la nota (100/3 por unidad). El bloqueo local es únicamente de interfaz y no constituye autorización segura; Moodle deberá verificar identidad, intentos, nota y permisos en servidor. No publicar claves de servicio en el frontend.
+
+## Revisión 2026-12-01
+Aprobación por unidad: 8/10 (80%). La nota final del curso se aprueba con 80% (24 de 30 aciertos); aprobar las tres unidades garantiza aprobar el curso. Cada cuestionario permite 2 intentos y se conserva el mejor. Los límites se aplican en la interfaz (`INFOPProgress.PASS`, `INFOPProgress.MAX_ATTEMPTS`, `attemptsLeft()`), pero no son una restricción segura: el backend deberá aplicar la misma política en el servidor. Los intentos guardados antes de esta revisión cuentan para el límite, y una unidad aprobada antes con 7/10 queda como no aprobada.

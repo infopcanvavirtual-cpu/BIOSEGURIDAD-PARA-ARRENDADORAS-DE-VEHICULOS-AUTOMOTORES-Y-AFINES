@@ -1,0 +1,23 @@
+# Documentación del proyecto
+
+Plataforma de cursos multiplataforma de INFOP Virtual, integrada con Moodle por LTI 1.3.
+Bioseguridad es el curso piloto de la plantilla maestra.
+
+| Documento | Contenido |
+| --- | --- |
+| [01 · Arquitectura](01-arquitectura.md) | Piezas del sistema y cómo se comunican |
+| [02 · Flujo LTI](02-flujo-lti.md) | Desde que el alumno abre el curso hasta que la nota llega a Moodle |
+| [03 · Modelo de datos](03-modelo-datos.md) | Tablas de la BD propia |
+| [04 · Evaluación](04-evaluacion.md) | Banco de preguntas, intentos y cálculo de la nota |
+| [05 · Formato del curso](05-formato-curso.md) | Cómo una curricular se convierte en un curso |
+| [06 · Decisiones](06-decisiones.md) | Decisiones técnicas tomadas y por qué |
+| [07 · Ruta](07-ruta.md) | Fases de implementación |
+
+Los diagramas están escritos en [Mermaid](https://mermaid.js.org/): GitHub los dibuja
+directamente al abrir cada archivo. Para editarlos se cambia el texto del bloque `mermaid`.
+
+## Manuales (se escriben en las fases siguientes)
+
+- Manual del virtualizador: crear un curso nuevo a partir de una curricular.
+- Manual del administrador de Moodle: registrar la herramienta LTI y agregar el curso a una promoción.
+- Manual del usuario del panel: consultar reportes por promoción, sección y alumno.

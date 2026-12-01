@@ -1,0 +1,36 @@
+# Entorno local: backend + MariaDB. Uso: copiar .env.example a .env y ejecutar
+#   docker compose up --build
+services:
+  bd:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NOMBRE}
+      MARIADB_USER: ${DB_USUARIO}
+      MARIADB_PASSWORD: ${DB_CLAVE}
+      MARIADB_ROOT_PASSWORD: ${DB_CLAVE_ROOT}
+    volumes:
+      - datos-bd:/var/lib/mysql
+      - ./db/esquema.sql:/docker-entrypoint-initdb.d/01-esquema.sql:ro
+    ports:
+      - "3307:3306"   # 3307 en el equipo para no chocar con un MariaDB local
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      retries: 10
+
+  backend:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: bd
+      DB_PUERTO: 3306
+    ports:
+      - "3000:3000"
+    depends_on:
+      bd:
+        condition: service_healthy
+
+volumes:
+  datos-bd:
