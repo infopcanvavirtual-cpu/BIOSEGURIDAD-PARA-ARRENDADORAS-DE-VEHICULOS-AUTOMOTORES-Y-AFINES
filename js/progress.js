@@ -5,6 +5,9 @@
   const current = location.pathname.match(/\/und-(0[123])\//)?.[1];
   const prefix = "infop.bioseguridad.v1.";
   const attemptsPrefix = prefix + "intento.";
+  // Reglas de aprobación (revisión 2026-12-01): 8 de 10 por unidad, 2 intentos, se conserva el mejor.
+  const PASS = 8;
+  const MAX_ATTEMPTS = 2;
   const temporary = new Map();
   let persistent = true;
   function read(key) {
@@ -32,7 +35,9 @@
     }
     return result;
   }
-  function passed(unit) { return pendingAttempts().some(a => a.unitId === unit && a.correctCount >= 7); }
+  function passed(unit) { return pendingAttempts().some(a => a.unitId === unit && a.correctCount >= PASS); }
+  function attemptsUsed(unit) { return pendingAttempts().filter(a => a.unitId === unit).length; }
+  function attemptsLeft(unit = current) { return Math.max(0, MAX_ATTEMPTS - attemptsUsed(unit)); }
   function unlocked(unit) { return units.includes(unit) && units.slice(0,units.indexOf(unit)).every(passed); }
   function done(activity, unit = current) {
     return activity === "evaluacion" ? passed(unit) : Boolean(read(activityKey(unit, activity)));
@@ -55,6 +60,7 @@
   function saveQuiz(attemptId, responses, correctCount) {
     if (!current || !unlocked(current) || responses.length !== 10 || !Number.isInteger(correctCount) || correctCount < 0 || correctCount > 10) return;
     const key = attemptsPrefix + attemptId;
+    if (!read(key) && attemptsLeft(current) <= 0) { renderizar(); return; }
     if (!read(key)) {
       const record = {schemaVersion:1, courseId:"infop-bioseguridad", unitId:current,
         assessmentId:"bio-u" + current, bankVersion:1, attemptId, finishedAt:new Date().toISOString(),
@@ -63,7 +69,7 @@
       write(key, JSON.stringify(record));
       window.dispatchEvent(new CustomEvent("infop:quiz-attempt", {detail:record}));
     }
-    if (correctCount >= 7) complete("evaluacion");
+    if (correctCount >= PASS) complete("evaluacion");
     else renderizar();
   }
   const fmt = new Intl.NumberFormat("es-HN", {maximumFractionDigits:2});
@@ -97,7 +103,7 @@
       const u=el.closest("[data-unit]")?.dataset.unit || current;
       const failed=el.dataset.activity === "evaluacion" && bestByUnit.has(u) && !completed;
       el.dataset.state=completed?"complete":!unlocked(u)?"locked":failed?"failed":"pending";
-      el.textContent=completed?"✓ Completada":!unlocked(u)?"Bloqueada":failed?"No aprobada · Reintentar":"Pendiente";
+      el.textContent=completed?"✓ Completada":!unlocked(u)?"Bloqueada":failed?(attemptsLeft(u)>0?"No aprobada · Reintentar":"No aprobada · Sin intentos"):"Pendiente";
     });
     document.querySelectorAll("[data-grade]").forEach(el => {
       const u=el.dataset.grade;
@@ -117,7 +123,7 @@
     const grade=document.querySelector("[data-total-grade]");
     if(grade) grade.textContent=fmt.format(units.reduce((s,u)=>s+best(u),0)*100/30)+" / 100 puntos";
   }
-  window.INFOPProgress={done,complete,renderizar,saveQuiz,pendingAttempts,passed,unlocked};
+  window.INFOPProgress={done,complete,renderizar,saveQuiz,pendingAttempts,passed,unlocked,attemptsUsed,attemptsLeft,PASS,MAX_ATTEMPTS};
   window.addEventListener("storage",renderizar);
   window.addEventListener("pageshow",renderizar);
   document.addEventListener("DOMContentLoaded",renderizar);
