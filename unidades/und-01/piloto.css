@@ -1,0 +1,217 @@
+/* Mejoras del piloto. Se cargan solo en la Unidad 01. */
+.piloto-cta,
+.piloto-saltar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .65rem 1rem;
+  border: 1px solid #785b00;
+  border-radius: .75rem;
+  background: #f2cf6b;
+  color: #0b1f3a;
+  font-weight: 750;
+  text-decoration: none;
+}
+.piloto-cta:hover { text-decoration: underline; text-underline-offset: .18em; }
+.unidad-hero .piloto-cta { margin-top: 1.35rem; }
+.piloto-cta:focus-visible, .piloto-saltar:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 2px #0b1f3a, 0 0 0 5px #fff;
+}
+.piloto-saltar { position: absolute; top: .5rem; inset-inline-start: .5rem; z-index: 10; }
+.piloto-saltar:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; min-height: 0; overflow: hidden; padding: 0; border: 0; white-space: nowrap; }
+.unidad-recurso .piloto-paso { color: var(--unidad-acento); }
+.piloto-foco { scroll-margin-block-start: 1rem; }
+.piloto-foco:focus {
+  outline: 3px solid var(--blue, #1c5bbd);
+  outline-offset: 3px;
+  border-radius: .25rem;
+}
+.piloto-quiz .choices .choice { align-items: start; cursor: pointer; }
+.piloto-quiz .choice input[type="radio"] { flex: 0 0 auto; inline-size: 1.25rem; block-size: 1.25rem; margin: .17em 0 0; accent-color: var(--accent); }
+.piloto-quiz .choice:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+.piloto-quiz .choice:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
+.piloto-quiz .choice input:focus-visible { outline: none; }
+.piloto-quiz button.choice:disabled { opacity: 1; cursor: default; }
+.piloto-quiz .actions .btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; }
+.piloto-continuar { margin-top: 1.5rem; }
+@media (max-width: 380px) {
+  .piloto-quiz .status, .piloto-quiz .stats { gap: 4px; }
+  .piloto-quiz .metric, .piloto-quiz .stat { padding-inline: .15rem; }
+  .piloto-quiz .metric span, .piloto-quiz .stat span { display: block; font-size: .72rem; line-height: 1.3; }
+}
+@media (max-width: 480px) {
+  .piloto-quiz .actions .btn { flex: 1 1 100%; }
+  .unidad-hero .piloto-cta, .piloto-continuar .piloto-cta { width: 100%; }
+}
+@media (forced-colors: active) {
+  .piloto-cta:focus-visible, .piloto-saltar:focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unidad-recursos .unidad-recurso:hover { transform: none; }
+}
+@media print {
+  .piloto-continuar, .piloto-saltar { display: none !important; }
+}
+
+/* Iconos Lucide integrados en el HTML; conservan el color del tema activo. */
+.piloto-icono {
+  display: inline-block;
+  inline-size: 1.08em;
+  block-size: 1.08em;
+  vertical-align: -.16em;
+  flex: none;
+}
+.unidad-duracion .piloto-icono { color: var(--unidad-acento); margin-inline-end: .18em; }
+.unidad-recurso .piloto-icono-tarjeta {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  margin-block-end: .25rem;
+  border: 1px solid var(--unidad-borde);
+  border-radius: .95rem;
+  background: var(--unidad-etiqueta-fondo);
+  color: var(--unidad-acento);
+  font-size: 1.5rem;
+}
+.piloto-portada { position: relative; isolation: isolate; }
+.piloto-portada > .piloto-emblema,
+.slide.cover > .piloto-emblema {
+  position: absolute;
+  pointer-events: none;
+  display: block;
+  padding: .2em;
+  stroke-width: 1.35;
+  border: 1px solid currentColor;
+  border-radius: .25em;
+  transform: rotate(-8deg);
+}
+.piloto-portada > .piloto-emblema {
+  display: none;
+  inset-inline-end: 5%;
+  inset-block-start: 24%;
+  font-size: clamp(5rem,12vw,8rem);
+  color: var(--unidad-acento);
+  background: var(--unidad-etiqueta-fondo);
+}
+.slide.cover > .piloto-emblema {
+  inset-inline-end: 8%;
+  inset-block-start: 28%;
+  font-size: clamp(4.5rem,14vw,10rem);
+  color: #f2cf6b;
+  background: #ffe16b12;
+}
+.piloto-secuencia .piloto-icono { color: var(--accent); }
+@media (min-width: 850px) {
+  .piloto-portada > .piloto-emblema { display: block; }
+  .piloto-portada > p, .piloto-portada > h1 { max-inline-size: 72%; }
+}
+@media (max-width: 650px) {
+  .slide.cover > .piloto-emblema { inset-block-start: 1rem; inset-inline-end: 1.35rem; font-size: 3.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .piloto-cta { transition: transform .16s ease, background-color .16s ease; }
+  .piloto-cta:active { transform: scale(.985); }
+  .unidad-recurso .piloto-icono-tarjeta { transition: transform .16s ease; }
+  .unidad-recurso:focus-visible .piloto-icono-tarjeta { transform: translateY(-2px); }
+  .piloto-quiz .choices .choice { transition: background-color .16s ease, border-color .16s ease; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .piloto-cta:hover { background-color: #d9ac32; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .unidad-recurso:hover .piloto-icono-tarjeta { transform: translateY(-2px); }
+}
+
+/* Motivos del banner: superficie estática y animación de entrada de un solo ciclo. */
+.piloto-material { position: relative; isolation: isolate; overflow: hidden; }
+.piloto-franja {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 5px;
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+  background: linear-gradient(90deg,#aa7930,#f4c65f 26%,#fff0b0 52%,#e9b859 78%,#b68538);
+  pointer-events: none;
+}
+.piloto-franja::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg,transparent 34%,#fffaeb 50%,transparent 66%);
+  opacity: 0;
+}
+.piloto-destello {
+  position: absolute;
+  inline-size: .9rem;
+  aspect-ratio: 1;
+  background: var(--piloto-destello, #ffe19a);
+  clip-path: polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);
+  opacity: .72;
+  pointer-events: none;
+}
+.piloto-portada { --piloto-destello: #9a6a17; }
+@media (prefers-color-scheme: dark) {
+  .piloto-portada { --piloto-destello: #ffe19a; }
+}
+.piloto-destello-uno { inset-block-start: 1.1rem; inset-inline-end: 1.55rem; }
+.piloto-destello-dos { inset-block-start: 2.15rem; inset-inline-end: 2.65rem; inline-size: .56rem; }
+.slide.cover .piloto-destello-uno { inset-inline-end: 1rem; }
+.slide.cover .piloto-destello-dos { inset-inline-end: 5.6rem; inset-block-start: 1.5rem; }
+.piloto-archivo { position: absolute; inset-block-start: 2.1rem; inset-inline-end: 1.25rem; width: clamp(4rem,11vw,8rem); height: auto; pointer-events: none; }
+.piloto-hoja { transform-box: fill-box; transform-origin: center; }
+.piloto-hoja-uno { transform: rotate(-7deg); }
+.piloto-hoja-dos { transform: rotate(8deg); }
+.piloto-material > :is(h1,p) { max-inline-size: min(68ch, 76%); }
+@media (max-width: 849px) {
+  .piloto-portada > .piloto-emblema { display: block; inset-block-start: .95rem; inset-inline-end: 2.35rem; font-size: 2.2rem; }
+  .piloto-portada .unidad-etiqueta { max-inline-size: 73%; padding-block-end: .25rem; }
+  .piloto-portada .piloto-destello-uno { inset-inline-end: .85rem; }
+  .piloto-portada .piloto-destello-dos { inset-block-start: 2.45rem; inset-inline-end: 1.2rem; }
+}
+@media (max-width: 600px) {
+  .hero.piloto-material { padding-block-start: max(5.1rem, 13vw); }
+  .piloto-material > :is(h1,p) { max-inline-size: 100%; }
+  .piloto-archivo { inset-block-start: 1.15rem; inset-inline-end: 2.15rem; width: 4rem; }
+  .piloto-material .piloto-destello-uno { inset-inline-end: .95rem; }
+  .piloto-material .piloto-destello-dos { inset-inline-end: 1.3rem; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .piloto-franja::after { animation: piloto-brillo 1.8s ease-in-out both; }
+  .piloto-destello { transform-origin: center; animation: piloto-chispa 1.65s ease-in-out both; }
+  .piloto-destello-dos { animation-delay: .32s; }
+  .piloto-emblema { animation: piloto-pulso 1.5s ease-out both; }
+  .piloto-hoja-uno { animation: piloto-papel 1.45s ease-in-out both; }
+  .piloto-hoja-dos { animation: piloto-papel 1.55s ease-in-out .2s both; }
+  .piloto-flecha-archivo { animation: piloto-descenso .85s ease-out .9s both; }
+  @keyframes piloto-brillo {
+    0% { opacity: 0; transform: translateX(-65%); }
+    35%,65% { opacity: .85; }
+    100% { opacity: 0; transform: translateX(65%); }
+  }
+  @keyframes piloto-chispa {
+    0%,100% { opacity: .72; transform: scale(1); }
+    45% { opacity: 1; transform: scale(1.32); }
+    75% { opacity: .4; transform: scale(.79); }
+  }
+  @keyframes piloto-pulso {
+    0% { opacity: .62; transform: translateY(4px) rotate(-4deg) scale(.96); }
+    54% { opacity: 1; transform: translateY(-3px) rotate(-6deg) scale(1.065); }
+    100% { opacity: 1; transform: rotate(-8deg) scale(1); }
+  }
+  @keyframes piloto-papel { 0%,100% { translate: 0 0; } 48% { translate: 0 -7px; } }
+  @keyframes piloto-descenso {
+    from { opacity: .5; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+@media print {
+  .piloto-material > :is(h1,p) { max-inline-size: 100%; }
+  .piloto-material > :is(.piloto-franja,.piloto-destello,.piloto-archivo) { display: none !important; }
+}
+@media print {
+  .hero.piloto-material { padding-block-start: 5mm; }
+}

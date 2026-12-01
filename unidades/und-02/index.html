@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Unidad 02: Medidas de bioseguridad específicas para arrendadoras de vehículos | INFOP Virtual">
+  <title>Unidad 02 | Bioseguridad INFOP</title>
+  <link rel="stylesheet" href="../../css/temas.css">
+  <link rel="stylesheet" href="../../css/actividades.css">
+  <link rel="stylesheet" href="../../css/animaciones.css">
+  <link rel="stylesheet" href="../../css/rediseno.css">
+  <style>
+    .unidad-contenedor{width:min(1150px,100%);margin-inline:auto;padding:32px 20px 70px}
+    *{box-sizing:border-box} body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif} .unidad-hero{background:var(--hero-navy);border-bottom:3px solid var(--yellow);margin-top:24px;padding:clamp(24px,5vw,56px)}
+    .unidad-hero p{color:var(--unidad-hero-secundario);max-width:75ch}
+    .unidad-hero h1{color:var(--infop-blanco);font-size:clamp(2rem,4vw,3.3rem);line-height:1.15;margin:12px 0 18px}
+    .unidad-etiqueta{color:var(--banner-text);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .unidad-etiquetas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+    .unidad-duracion{padding:7px 15px;border:1px solid var(--unidad-borde);border-radius:100px;background:var(--unidad-superficie);color:var(--unidad-texto)}
+    .unidad-seccion{margin-top:36px}
+    .unidad-objetivos{padding:20px 28px}
+    .unidad-objetivos li{margin:8px 0}
+    .unidad-recurso{display:flex;flex-direction:column;gap:10px;text-decoration:none}
+    .unidad-recurso .emoji{display:grid;place-items:center;align-self:flex-start;width:42px;height:42px;border-radius:10px;background:var(--pill-bg);color:var(--pill-text);font-size:23px;font-weight:700}
+    .unidad-recurso strong{font-size:1.12rem;color:var(--unidad-texto)}
+    .unidad-recurso span{color:var(--unidad-secundario)}
+    .unidad-recurso em{margin-top:auto;color:var(--unidad-acento);font-style:normal;font-weight:700}
+    .unidad-recurso:hover strong,.unidad-recurso:focus-visible strong{text-decoration:underline;text-underline-offset:3px}
+    .unidad-recurso:focus-visible,.unidad-volver:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:8px}
+    .unidad-nota{margin-top:28px;font-size:.9rem;color:var(--unidad-secundario)}
+    .unidad-volver{color:var(--unidad-acento);text-decoration:none;font-weight:600}
+    .unidad-volver:hover{text-decoration:underline}
+    @media(max-width:600px){.unidad-contenedor{padding:20px 16px 48px}.unidad-hero{padding:22px}.unidad-objetivos{padding:18px 22px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.unidad-recurso{transition:none!important}}
+  </style>
+<script src="../../js/progress.js"></script></head>
+<body>
+  <main class="unidad-contenedor" id="contenido-principal">
+    <a class="unidad-volver" href="../../index.html">← Volver al dashboard</a>
+    <header class="unidad-hero">
+      <div class="unidad-etiqueta">INFOP Virtual · Unidad 02</div>
+      <h1>Medidas de bioseguridad específicas para arrendadoras de vehículos</h1>
+      <p>Acompaña un vehículo desde la devolución hasta su próxima entrega y documenta cada cambio de responsable.</p>
+      <div class="unidad-etiquetas" aria-label="Duración de la unidad">
+        <span class="unidad-duracion">3 horas</span></div>
+    </header>
+    <section class="unidad-seccion" aria-labelledby="objetivos-titulo">
+      <h2 id="objetivos-titulo">Objetivos de aprendizaje</h2>
+      <div class="unidad-objetivos"><ul><li>Identificar los momentos críticos durante la recepción y entrega.</li><li>Organizar la limpieza del vehículo y verificar su estado antes de liberarlo.</li><li>Coordinar las medidas de ingreso para personal, clientes y proveedores.</li></ul>
+      </div>
+    </section>
+    <section class="unidad-seccion" aria-labelledby="recursos-titulo">
+      <h2 id="recursos-titulo">Recursos de aprendizaje</h2>
+      <div class="unidad-recursos">
+        <a class="unidad-recurso" href="presentacion.html">
+          <span class="emoji" aria-hidden="true">▤</span>
+          <strong>Presentación</strong>
+          <span>Conceptos fundamentales y medidas de prevención.</span>
+          <span data-activity="presentacion"></span><em>Explorar →</em>
+        </a>
+        <a class="unidad-recurso" href="material.html">
+          <span class="emoji" aria-hidden="true">▥</span>
+          <strong>Material de estudio</strong>
+          <span>Lectura, ejemplos, lista de verificación y generación de PDF.</span>
+          <span data-activity="material"></span><em>Leer →</em>
+        </a>
+        <a class="unidad-recurso" href="juego.html">
+          <span class="emoji" aria-hidden="true">▷</span>
+          <strong>Juego educativo</strong>
+          <span>Resuelve cada situación de recepción, preparación y entrega.</span>
+          <span data-activity="juego"></span><em>Practicar →</em>
+        </a>
+        <a class="unidad-recurso" href="evaluacion.html">
+          <span class="emoji" aria-hidden="true">✓</span>
+          <strong>Evaluación</strong>
+          <span>Comprueba lo aprendido con retroalimentación.</span>
+          <span data-activity="evaluacion"></span><em>Evaluar →</em>
+        </a>
+      </div>
+      <div class="unit-meter"><label>Avance de la Unidad 2 · <span data-count="02"></span><progress data-meter="02" max="100" value="0"></progress></label></div><p data-grade="02"></p>
+    </section>
+  </main>
+</body>
+</html>

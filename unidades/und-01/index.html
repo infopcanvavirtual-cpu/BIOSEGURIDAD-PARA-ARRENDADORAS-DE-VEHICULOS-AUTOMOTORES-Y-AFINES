@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../../css/temas.css">
   <link rel="stylesheet" href="../../css/actividades.css">
   <link rel="stylesheet" href="../../css/animaciones.css">
+  <link rel="stylesheet" href="../../css/rediseno.css">
   <style>
     .unidad-contenedor{width:min(1150px,100%);margin-inline:auto;padding:32px 20px 70px}
     *{box-sizing:border-box} body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif} .unidad-hero{background:var(--hero-navy);border-bottom:3px solid var(--yellow);margin-top:24px;padding:clamp(24px,5vw,56px)}
@@ -32,7 +33,7 @@
     @media(max-width:600px){.unidad-contenedor{padding:20px 16px 48px}.unidad-hero{padding:22px}.unidad-objetivos{padding:18px 22px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.unidad-recurso{transition:none!important}}
   </style>
-</head>
+<script src="../../js/progress.js"></script></head>
 <body>
   <main class="unidad-contenedor" id="contenido-principal">
     <a class="unidad-volver" href="../../index.html">← Volver al dashboard</a>
@@ -64,28 +65,28 @@
           <span class="emoji" aria-hidden="true">▤</span>
           <strong>Presentación</strong>
           <span>Conceptos fundamentales y medidas de prevención.</span>
-          <em>Explorar →</em>
+          <span data-activity="presentacion"></span><em>Explorar →</em>
         </a>
         <a class="unidad-recurso" href="material.html">
           <span class="emoji" aria-hidden="true">▥</span>
           <strong>Material de estudio</strong>
           <span>Lectura, ejemplos, lista de verificación y generación de PDF.</span>
-          <em>Leer →</em>
+          <span data-activity="material"></span><em>Leer →</em>
         </a>
         <a class="unidad-recurso" href="juego.html">
           <span class="emoji" aria-hidden="true">▷</span>
           <strong>Juego educativo</strong>
-          <span>Practica decisiones de higiene y protección.</span>
-          <em>Practicar →</em>
+          <span>Ordena las fichas para reconstruir la secuencia de higiene de manos.</span>
+          <span data-activity="juego"></span><em>Practicar →</em>
         </a>
         <a class="unidad-recurso" href="evaluacion.html">
           <span class="emoji" aria-hidden="true">✓</span>
           <strong>Evaluación</strong>
           <span>Comprueba lo aprendido con retroalimentación.</span>
-          <em>Evaluar →</em>
+          <span data-activity="evaluacion"></span><em>Evaluar →</em>
         </a>
       </div>
-      <p class="unidad-nota">Los recursos de esta unidad están disponibles para su revisión. El juego y la evaluación muestran resultados de demostración; las calificaciones oficiales todavía no se registran en Moodle.</p>
+      <div class="unit-meter"><label>Avance de la Unidad 1 · <span data-count="01"></span><progress data-meter="01" max="100" value="0"></progress></label></div><p data-grade="01"></p>
     </section>
   </main>
 </body>
