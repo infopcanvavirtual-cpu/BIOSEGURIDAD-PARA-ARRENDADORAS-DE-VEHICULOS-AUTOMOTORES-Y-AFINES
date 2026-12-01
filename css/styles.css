@@ -19,6 +19,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .brand{display:flex;gap:12px;align-items:center;padding:4px 10px 26px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1)}
 .brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#f2cf6b,#d9ac32);color:#0b1f3a;flex:none}
 .brand-mark .ico{width:24px;height:24px;stroke-width:2}
+.brand-logo{height:64px;width:auto;flex:none}
 .brand strong,.brand small{display:block}
 .brand strong{font-size:15px;letter-spacing:.06em}
 .brand small{font-size:12px;color:var(--sidebar-muted)}
@@ -43,7 +44,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 .institutional-logos{margin-left:auto;display:flex;align-items:center;gap:12px;min-height:34px}
 .official-logo{max-height:34px;max-width:125px;object-fit:contain}
 .official-logo.missing{display:none}
-.official-logo-infop{max-height:50px}
 
 /* CONTENIDO */
 .content{width:min(1120px,92%);margin:34px auto 60px;flex:1;min-width:0}
