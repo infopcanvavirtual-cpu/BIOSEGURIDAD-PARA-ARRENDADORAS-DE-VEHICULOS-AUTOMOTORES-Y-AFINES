@@ -1,0 +1,12 @@
+# Contrato de intentos de Bioseguridad
+
+Versión 1. El sitio funciona sin backend. Solo finalizar un cuestionario crea un intento. Cada unidad tiene cuatro actividades de avance y un cuestionario calificable. La nota provisional es 100 × suma de los mejores aciertos por unidad / 30. Se redondea únicamente para mostrarla.
+
+El futuro adaptador puede leer INFOPProgress.pendingAttempts() al iniciar y escuchar el evento infop:quiz-attempt al finalizar un intento. Cada registro local incluye courseId, unitId, assessmentId, bankVersion, attemptId, finishedAt, responses, correctCount, questionCount y syncStatus. Cada respuesta lleva questionId (por ejemplo u02-q1) y choice (índice desde cero). Para la versión 1, las preguntas y opciones siguen el orden de QUESTIONS en el cuestionario correspondiente. Un cambio de orden o contenido requiere una nueva versión del banco.
+
+La próxima integración debe identificar al participante mediante una sesión autenticada, asociar curso y cuestionario al identificador real de Moodle y validar en el servidor la versión, las diez respuestas y las opciones. El servidor debe calcular los aciertos con su banco oficial, aplicar la política de intentos y registrar la nota en Moodle. correctCount y finishedAt son datos locales provisionales. Las credenciales de Moodle pertenecen al servidor.
+
+Use attemptId como clave de idempotencia vinculada al participante y cuestionario autenticados. Conserve el acuse de Moodle antes de confirmar el envío y permita reintentar fallos. El prototipo no identifica al usuario ni transmite datos. En un navegador compartido se comparte el estado local; no importar intentos históricos como evidencia autenticada. Los registros antiguos de finalización de la Unidad 1 conservan el avance y no generan una nota retroactiva.
+
+## Revisión 2026-11-30
+Aprobación por unidad: 7/10. El mejor intento se conserva; un intento reprobado no completa la evaluación. Las unidades posteriores requieren aprobar todas las anteriores. El progreso de recursos sigue separado de la nota (100/3 por unidad). El bloqueo local es únicamente de interfaz y no constituye autorización segura; Moodle deberá verificar identidad, intentos, nota y permisos en servidor. No publicar claves de servicio en el frontend.

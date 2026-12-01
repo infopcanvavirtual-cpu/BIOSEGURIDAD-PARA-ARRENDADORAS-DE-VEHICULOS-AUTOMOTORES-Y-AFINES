@@ -12,6 +12,7 @@
 <link href="css/styles.css" rel="stylesheet"/>
 <link href="css/responsive.css" rel="stylesheet"/>
 <link href="css/animaciones.css" rel="stylesheet"/>
+<link href="css/rediseno.css" rel="stylesheet"/>
 </head>
 <body>
 <!-- Iconos (sprite SVG, sin dependencias externas) -->
@@ -46,6 +47,7 @@
       <button class="nav-link" data-view="unidades"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg><span>Unidades</span></button>
       <button class="nav-link" data-view="progreso"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Mi progreso</span></button>
     </nav>
+    <div class="side-progress" aria-label="Avance del curso"><span>Tu avance en el curso</span><strong id="porcentaje-lateral">0%</strong><div class="progress-track" aria-hidden="true"><div id="barra-lateral"></div></div></div>
     <div class="sidebar-footer">INFOP Virtual · Proyecto piloto</div>
   </aside>
   <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
@@ -93,17 +95,17 @@
           <ul class="facts" aria-label="Datos del curso">
             <li><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg><div><strong>3 unidades</strong><span>Formativas</span></div></li>
             <li><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><div><strong>2 horas</strong><span>Unidad 01</span></div></li>
-            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><div><strong>4 recursos</strong><span>Presentación, lectura, juego y evaluación</span></div></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><div><strong>4 recursos por unidad</strong><span>Presentación, lectura, juego y evaluación</span></div></li>
           </ul>
         </div>
 
         <section aria-label="Progreso del curso" class="progress-panel">
           <div class="progress-heading">
-            <div><h2>Mi progreso académico</h2><p id="estado-progreso">Aún no has comenzado</p></div>
+            <div><h2>Mi avance en el curso</h2><p id="estado-progreso">Aún no has comenzado</p></div>
             <strong id="porcentaje">0%</strong>
           </div>
           <div aria-label="Avance del curso" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-track" id="barra-accesible" role="progressbar"><div id="barra-progreso"></div></div>
-          <small>Progreso de demostración; no sincronizado con Moodle.</small>
+          <small>12 actividades en 3 unidades · Avance guardado en este navegador.</small>
         </section>
 
         <h2 class="section-title">Explora tu curso</h2>
@@ -115,17 +117,53 @@
       </section>
 
       <!-- BIENVENIDA -->
-      <section class="view" hidden id="view-bienvenida">
-        <header class="view-head"><span class="eyebrow">BIENVENIDA</span><h1>Bienvenido al curso</h1>
-        <p class="lede">En esta sección incorporaremos el video introductorio, las orientaciones y los recursos institucionales oficiales.</p></header>
-        <div class="placeholder"><svg class="ico ico-xl" aria-hidden="true"><use href="#i-play"/></svg><strong>Video introductorio</strong><span>Espacio reservado</span></div>
-        <button class="primary-btn" data-go="unidades">Ir a las unidades <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      <section class="view" id="view-bienvenida" hidden>
+        <ol class="stepper" aria-label="Pasos del curso">
+          <li class="on" aria-current="step"><span>1</span>Bienvenida</li><li class="sep" aria-hidden="true"></li>
+          <li><span>2</span>Unidades</li><li class="sep" aria-hidden="true"></li>
+          <li><span>3</span>Evaluaciones</li>
+        </ol>
+        <header class="view-head">
+          <span class="eyebrow">BIENVENIDA</span>
+          <h1>Bienvenido al curso</h1>
+          <p class="lede">
+            Reproduce el video de bienvenida al curso de Bioseguridad.
+            Al finalizar, selecciona «Ir a las unidades» para comenzar.
+          </p>
+        </header>
+
+        <div class="welcome-grid">
+          <div class="welcome-main">
+            <div class="video-frame">
+              <iframe
+                src="https://www.canva.com/design/DAHcZuW6EfU/aQV8E9YZNb16u08vamsVPQ/watch?embed"
+                title="Video de bienvenida al curso de Bioseguridad de INFOP Virtual"
+                loading="lazy"
+                allow="fullscreen"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <button type="button" class="primary-btn" data-go="unidades">
+              Ir a las unidades
+              <svg class="ico" aria-hidden="true"><use href="#i-arrow"></use></svg>
+            </button>
+          </div>
+          <aside class="info-card" aria-labelledby="antes-titulo">
+            <h2 id="antes-titulo">Antes de comenzar</h2>
+            <ul>
+              <li><span class="info-ico"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></span><div><strong>3 unidades</strong><span>Cada una con presentación, material, juego y evaluación.</span></div></li>
+              <li><span class="info-ico"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></span><div><strong>7 horas en total</strong><span>2 h + 3 h + 2 h. Avanza a tu ritmo.</span></div></li>
+              <li><span class="info-ico"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><div><strong>Aprueba con 7 de 10</strong><span>Cada evaluación aprobada desbloquea la siguiente unidad.</span></div></li>
+              <li><span class="info-ico"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></span><div><strong>Tu avance se guarda</strong><span>En este navegador; puedes cerrar y retomar después.</span></div></li>
+            </ul>
+          </aside>
+        </div>
       </section>
 
       <!-- UNIDADES -->
       <section class="view" hidden id="view-unidades">
         <header class="view-head"><span class="eyebrow">CONTENIDO FORMATIVO</span><h1>Unidades del curso</h1>
-        <p class="lede">Accede a los recursos de cada unidad. Estamos perfeccionando la Unidad 01 como plantilla para las siguientes.</p></header>
+        <p class="lede">Abre una unidad para consultar la presentación, leer el libro, practicar y responder el cuestionario.</p></header>
 
         <div class="unit-list">
           <a class="unit-card" href="unidades/und-01/index.html">
@@ -140,31 +178,78 @@
                 <li><svg class="ico" aria-hidden="true"><use href="#i-game"/></svg>Juego</li>
                 <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Evaluación</li>
               </ul>
+              <progress class="unit-progress" data-meter="01" max="100" value="0" aria-label="Avance de la Unidad 1"></progress>
             </div>
             <em class="unit-cta">Abrir unidad <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></em>
           </a>
 
-          <div class="unit-card is-locked" aria-disabled="true">
+          <a class="unit-card" href="unidades/und-02/index.html">
             <span class="unit-num" aria-hidden="true">02</span>
-            <div class="unit-main"><span class="badge">Próximamente</span><strong>Unidad 02</strong><span>Se incorporará después de validar la plantilla de la Unidad 01.</span></div>
-            <svg class="ico unit-lock" aria-hidden="true"><use href="#i-lock"/></svg>
-          </div>
-          <div class="unit-card is-locked" aria-disabled="true">
+            <div class="unit-main">
+              <span class="badge badge-ok">Disponible</span>
+              <strong>Medidas de bioseguridad específicas para arrendadoras de vehículos</strong>
+              <span>Presentación, material de estudio, juego y evaluación.</span>
+              <ul class="chips" aria-label="Recursos">
+                <li><svg class="ico" aria-hidden="true"><use href="#i-slides"/></svg>Presentación</li>
+                <li><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>Material</li>
+                <li><svg class="ico" aria-hidden="true"><use href="#i-game"/></svg>Juego</li>
+                <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Evaluación</li>
+              </ul>
+              <progress class="unit-progress" data-meter="02" max="100" value="0" aria-label="Avance de la Unidad 2"></progress>
+            </div>
+            <em class="unit-cta">Abrir unidad <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></em>
+          </a><a class="unit-card" href="unidades/und-03/index.html">
             <span class="unit-num" aria-hidden="true">03</span>
-            <div class="unit-main"><span class="badge">Próximamente</span><strong>Unidad 03</strong><span>Se incorporará después de validar la plantilla de la Unidad 01.</span></div>
-            <svg class="ico unit-lock" aria-hidden="true"><use href="#i-lock"/></svg>
-          </div>
-        </div>
-      </section>
+            <div class="unit-main">
+              <span class="badge badge-ok">Disponible</span>
+              <strong>Medidas de bioseguridad para el área de ventas y áreas de uso común</strong>
+              <span>Presentación, material de estudio, juego y evaluación.</span>
+              <ul class="chips" aria-label="Recursos">
+                <li><svg class="ico" aria-hidden="true"><use href="#i-slides"/></svg>Presentación</li>
+                <li><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>Material</li>
+                <li><svg class="ico" aria-hidden="true"><use href="#i-game"/></svg>Juego</li>
+                <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Evaluación</li>
+              </ul>
+              <progress class="unit-progress" data-meter="03" max="100" value="0" aria-label="Avance de la Unidad 3"></progress>
+            </div>
+            <em class="unit-cta">Abrir unidad <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></em>
+          </a></div></section>
 
       <!-- PROGRESO -->
       <section class="view" hidden id="view-progreso">
         <header class="view-head"><span class="eyebrow">SEGUIMIENTO ACADÉMICO</span><h1>Mi progreso</h1>
-        <p class="lede">Cuando conectemos Moodle, esta sección mostrará el avance real de cada participante.</p></header>
-        <div class="progress-panel">
-          <div class="progress-heading"><h2>Avance general</h2><strong id="porcentaje-detalle">0%</strong></div>
-          <div aria-label="Avance general" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-track" id="barra-detalle-accesible" role="progressbar"><div id="barra-detalle"></div></div>
-          <small>Dato de demostración.</small>
+        <p class="lede">Consulta las actividades completadas en este navegador. Las calificaciones oficiales se gestionan en Moodle.</p></header>
+        <div class="prog-summary">
+          <section class="sum-card" aria-labelledby="gen-t">
+            <div class="progress-heading"><h2 id="gen-t">Avance general del curso</h2><strong id="porcentaje-detalle">0%</strong></div>
+            <div aria-label="Avance general del curso" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-track" id="barra-detalle-accesible" role="progressbar"><div id="barra-detalle"></div></div>
+            <small>Se calcula con las 12 actividades del curso (4 por unidad).</small>
+          </section>
+          <section class="sum-card grade-card" aria-labelledby="nota-t">
+            <h2 id="nota-t">Nota acumulada</h2>
+            <p class="grade-big"><strong data-total-grade>0 / 100 puntos</strong></p>
+            <small>Cada cuestionario aporta un tercio de la nota. Se conserva el mejor intento de cada unidad.</small>
+          </section>
+        </div>
+        <div class="prog-units">
+          <section class="unit-progress-card" data-unit="01" aria-labelledby="pu-01">
+            <header><span class="unit-num" aria-hidden="true">01</span><h2 id="pu-01">Bioseguridad y desinfección personal</h2></header>
+            <div class="unit-meter"><label>Avance de la Unidad 1 · <span data-count="01"></span><progress data-meter="01" max="100" value="0"></progress></label></div>
+            <p class="unit-grade" data-grade="01"></p>
+            <ul class="act-list"><li><span class="act-name"><span class="act-ico"><svg class="ico" aria-hidden="true"><use href="#i-slides"/></svg></span>Presentación</span><span data-activity="presentacion"></span></li><li><span class="act-name"><span class="act-ico"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>Libro</span><span data-activity="material"></span></li><li><span class="act-name"><span class="act-ico"><svg class="ico" aria-hidden="true"><use href="#i-game"/></svg></span>Juego</span><span data-activity="juego"></span></li><li><span class="act-name"><span class="act-ico"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>Cuestionario</span><span data-activity="evaluacion"></span></li></ul>
+          </section>
+          <section class="unit-progress-card" data-unit="02" aria-labelledby="pu-02">
+            <header><span class="unit-num" aria-hidden="true">02</span><h2 id="pu-02">Medidas de bioseguridad específicas para arrendadoras de vehículos</h2></header>
+            <div class="unit-meter"><label>Avance de la Unidad 2 · <span data-count="02"></span><progress data-meter="02" max="100" value="0"></progress></label></div>
+            <p class="unit-grade" data-grade="02"></p>
+            <ul class="act-list"><li><span class="act-name"><span class="act-ico"><svg class="ico" aria-hidden="true"><use href="#i-slides"/></svg></span>Presentación</span><span data-activity="presentacion"></span></li><li><span class="act-name"><span class="act-ico"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>Libro</span><span data-activity="material"></span></li><li><span class="act-name"><span class="act-ico"><svg class="ico" aria-hidden="true"><use href="#i-game"/></svg></span>Juego</span><span data-activity="juego"></span></li><li><span class="act-name"><span class="act-ico"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>Cuestionario</span><span data-activity="evaluacion"></span></li></ul>
+          </section>
+          <section class="unit-progress-card" data-unit="03" aria-labelledby="pu-03">
+            <header><span class="unit-num" aria-hidden="true">03</span><h2 id="pu-03">Medidas de bioseguridad para el área de ventas y áreas de uso común</h2></header>
+            <div class="unit-meter"><label>Avance de la Unidad 3 · <span data-count="03"></span><progress data-meter="03" max="100" value="0"></progress></label></div>
+            <p class="unit-grade" data-grade="03"></p>
+            <ul class="act-list"><li><span class="act-name"><span class="act-ico"><svg class="ico" aria-hidden="true"><use href="#i-slides"/></svg></span>Presentación</span><span data-activity="presentacion"></span></li><li><span class="act-name"><span class="act-ico"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>Libro</span><span data-activity="material"></span></li><li><span class="act-name"><span class="act-ico"><svg class="ico" aria-hidden="true"><use href="#i-game"/></svg></span>Juego</span><span data-activity="juego"></span></li><li><span class="act-name"><span class="act-ico"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>Cuestionario</span><span data-activity="evaluacion"></span></li></ul>
+          </section>
         </div>
       </section>
     </main>

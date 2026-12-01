@@ -118,3 +118,24 @@
     --ghost-border: #3b5f93;
   }
 }
+
+[data-activity].actividad-completada {
+  display: inline-block;
+  width: fit-content;
+  padding: .15em .65em;
+  border-radius: 1em;
+  background-color: var(--ok-bg);
+  color: var(--ok-text);
+  font-weight: 700;
+}
+
+.unit-meter {margin-block:1rem;color:var(--text)}
+.unit-meter label {display:block;font-weight:600}
+.unit-meter progress {display:block;width:100%;height:.85rem;margin-top:.5rem;accent-color:var(--unidad-acento)}
+
+[data-state]{display:inline-block;width:fit-content;padding:.15em .65em;border-radius:1em;font-weight:700}
+[data-state="pending"]{color:#991b1b;background:#fee2e2}
+[data-state="complete"]{color:#166534;background:#dcfce7}
+[data-state="progress"]{color:#854d0e;background:#fef3c7}
+[data-state="locked"]{color:#374151;background:#e5e7eb}
+[aria-disabled="true"].unit-card{cursor:not-allowed}

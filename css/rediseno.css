@@ -1,0 +1,144 @@
+/* Rediseño "tipo curso virtual" (v3). Cargar DESPUÉS de temas.css, styles.css y responsive.css.
+   Solo sobrescribe aspecto: no cambia la lógica. Respeta el modo claro/oscuro de temas.css. */
+
+/* ---------- Barra lateral ---------- */
+.sidebar{padding:28px 18px}
+.brand{padding:4px 8px 24px}
+.nav-link{min-height:46px;border-radius:12px;font-weight:600}
+.nav-link.active{background:#fff;color:#0b1f3a}
+.nav-link.active .ico{color:#123a73}
+.nav-link.active::before{display:none}
+.side-progress{margin-top:auto;background:rgba(255,255,255,.08);border-radius:16px;padding:16px;font-size:13px;color:var(--sidebar-muted)}
+.side-progress strong{display:block;font-size:26px;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
+.side-progress .progress-track{height:8px;margin:10px 0 0;background:rgba(255,255,255,.18)}
+.side-progress .progress-track>div{background:#d9ac32}
+.sidebar-footer{margin-top:14px}
+
+/* ---------- Encabezado superior ---------- */
+.topbar{box-shadow:0 1px 0 var(--line)}
+.pill{font-weight:700}
+
+/* ---------- Botones: acción principal en dorado ---------- */
+.primary-btn{min-height:50px;padding:0 26px;border-radius:14px;background:var(--yellow);color:var(--on-gold);font-weight:800;box-shadow:0 10px 24px -12px var(--yellow)}
+.primary-btn:hover{background:#e8c25a;color:var(--on-gold)}
+.ghost-btn{min-height:50px;padding:0 24px;border-radius:14px}
+
+/* ---------- Portada ---------- */
+.hero{border-radius:26px}
+.progress-panel{border-radius:22px}
+.progress-heading strong{font-size:40px}
+.card{border-radius:22px;padding:26px}
+.card-icon{width:54px;height:54px;border-radius:16px}
+
+/* ---------- Bienvenida ---------- */
+.stepper{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 24px;padding:0;list-style:none}
+.stepper li{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700;color:var(--muted)}
+.stepper li span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold-soft);color:var(--text);font-size:13px;font-weight:800}
+.stepper li.on{color:var(--text)}
+.stepper li.on span{background:var(--accent2);color:#fff}
+.stepper .sep{width:32px;height:2px;background:var(--line)}
+.welcome-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:28px;align-items:start;margin-top:22px}
+.welcome-main{min-width:0;display:grid;gap:22px;justify-items:start}
+.video-frame{width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#0b1324;box-shadow:var(--shadow-hover)}
+.video-frame iframe{display:block;width:100%;height:100%;border:0}
+.info-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+.info-card h2{margin:0 0 16px;font-size:1.15rem}
+.info-card ul{list-style:none;margin:0;padding:0;display:grid}
+.info-card li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.info-card li:first-child{border-top:0;padding-top:0}
+.info-card li:last-child{padding-bottom:0}
+.info-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--gold-soft);color:var(--accent);flex:none}
+.info-card strong{display:block;color:var(--text)}
+.info-card li span:not(.info-ico){display:block;font-size:.9rem;line-height:1.45;color:var(--muted)}
+
+/* ---------- Unidades: tarjetas en cuadrícula ---------- */
+.unit-list{grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px;align-items:stretch}
+.unit-card{position:relative;flex-direction:column;align-items:stretch;gap:16px;border-radius:22px;padding:24px}
+.unit-num{display:grid;place-items:center;width:48px;height:48px;min-width:0;border-radius:14px;background:var(--gold-soft);color:var(--text);font-size:18px;opacity:1}
+.unit-main{flex:1;justify-items:stretch;gap:10px;align-content:start}
+.unit-main>.badge{position:absolute;top:30px;right:24px}
+.unit-main strong{font-size:1.15rem}
+.unit-progress{display:block;width:100%;height:8px;margin-top:6px;border:0;border-radius:99px;background:var(--progress-bg);overflow:hidden;-webkit-appearance:none;appearance:none}
+.unit-progress::-webkit-progress-bar{background:var(--progress-bg);border-radius:99px}
+.unit-progress::-webkit-progress-value{background:var(--yellow);border-radius:99px}
+.unit-progress::-moz-progress-bar{background:var(--yellow);border-radius:99px}
+.unit-cta{justify-content:center;min-height:48px;border-radius:14px;background:var(--accent2);color:#fff;white-space:normal;text-align:center;padding:0 16px}
+a.unit-card:hover .unit-cta{background:var(--btn-hover)}
+.unit-card[aria-disabled="true"]{border-style:dashed;box-shadow:none}
+.unit-card[aria-disabled="true"] .unit-cta{background:transparent;color:var(--muted);border:1.5px dashed var(--line)}
+.badge[data-state]{font-weight:800}
+
+/* ---------- Dentro de una unidad ---------- */
+body .unidad-volver{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--unidad-superficie);border:1px solid var(--unidad-borde)}
+body .unidad-hero{position:relative;overflow:hidden;border:0;border-bottom:4px solid var(--yellow);border-radius:24px;background:var(--hero-navy)}
+body .unidad-hero::before{content:"";position:absolute;right:-110px;top:-110px;width:360px;height:360px;border-radius:50%;border:2px solid rgba(217,172,50,.3);box-shadow:0 0 0 54px rgba(255,255,255,.04),0 0 0 108px rgba(255,255,255,.03);pointer-events:none}
+body .unidad-hero>*{position:relative}
+body .unidad-duracion{border:0;background:rgba(255,255,255,.14);color:#fff;font-size:.85rem;font-weight:700}
+body .unidad-objetivos{border-left:1px solid var(--unidad-borde);border-radius:22px;box-shadow:var(--shadow)}
+body .unidad-objetivos ul{list-style:none;margin:0;padding:0}
+body .unidad-objetivos li{display:flex;gap:12px;align-items:flex-start}
+body .unidad-objetivos li::before{content:"✓";display:grid;place-items:center;flex:none;width:24px;height:24px;margin-top:2px;border-radius:50%;background:var(--gold-soft);color:var(--pill-text);font-size:13px;font-weight:800}
+body .unidad-recurso{border-radius:20px;padding:24px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s,border-color .2s}
+body .unidad-recurso:hover{transform:translateY(-3px);border-color:var(--unidad-acento);box-shadow:var(--shadow-hover)}
+body .unidad-recurso .emoji{width:48px;height:48px;border-radius:14px}
+body .unit-meter{margin-top:24px;padding:18px 22px;border:1px solid var(--unidad-borde);border-radius:20px;background:var(--unidad-superficie);box-shadow:var(--shadow)}
+body .unit-meter progress{height:10px;border:0;border-radius:99px;-webkit-appearance:none;appearance:none;background:var(--progress-bg);accent-color:var(--yellow)}
+body .unit-meter progress::-webkit-progress-bar{background:var(--progress-bg);border-radius:99px}
+body .unit-meter progress::-webkit-progress-value{background:var(--yellow);border-radius:99px}
+body .unit-meter progress::-moz-progress-bar{background:var(--yellow);border-radius:99px}
+
+/* ---------- Móvil y accesibilidad ---------- */
+@media (max-width:900px){
+  .welcome-grid{grid-template-columns:minmax(0,1fr)}
+  .menu-toggle{width:44px;height:44px;border-radius:12px}
+}
+@media (max-width:640px){
+  .unit-list{grid-template-columns:minmax(0,1fr)}
+  .stepper{gap:14px}
+  .stepper .sep{display:none}
+  .primary-btn,.ghost-btn{min-height:48px}
+  .welcome-main .primary-btn{width:100%;justify-content:center}
+}
+@media (forced-colors:active){
+  .unit-cta,.primary-btn{border:2px solid ButtonText}
+}
+
+/* ---------- Mi progreso ---------- */
+.prog-summary,.prog-units{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:24px}
+.sum-card{display:flex;flex-direction:column;gap:12px;padding:26px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.sum-card h2{margin:0;font-size:1.1rem}
+.sum-card .progress-track{margin:6px 0 2px}
+.sum-card small{color:var(--muted);line-height:1.5}
+.grade-card{background:var(--hero-navy);border:0;border-bottom:4px solid var(--yellow);color:#fff}
+.grade-card h2{color:#f2cf6b;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+.grade-card small{color:#dce6f3}
+.grade-big{margin:0}
+.grade-big strong{font-size:clamp(30px,4vw,42px);line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.unit-progress-card{display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.unit-progress-card header{display:flex;gap:14px;align-items:center}
+.unit-progress-card h2{margin:0;font-size:1.05rem;line-height:1.3}
+.unit-progress-card header .unit-num{flex:none}
+body .unit-progress-card .unit-meter{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:.9rem;color:var(--muted)}
+body .unit-progress-card .unit-meter label{font-weight:700;color:var(--text)}
+.unit-grade{margin:0;padding:10px 14px;border-radius:12px;background:var(--gold-soft);color:var(--pill-text);font-size:.9rem;font-weight:600;line-height:1.4}
+.act-list{list-style:none;margin:0;padding:0;display:grid}
+.act-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);color:var(--text)}
+.act-list li:first-child{border-top:0}
+.act-name{display:flex;gap:12px;align-items:center;font-weight:600}
+.act-ico{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--gold-soft);color:var(--accent)}
+.act-ico .ico{width:18px;height:18px}
+.act-list [data-state]{font-size:12px;padding:.3em .85em;white-space:nowrap;text-align:right}
+.act-list [data-state="pending"]{background:var(--gold-soft);color:var(--pill-text)}
+.act-list [data-state="complete"]{background:var(--ok-bg);color:var(--ok-text)}
+.act-list [data-state="locked"]{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.unit-progress-card:has([data-state="locked"]){opacity:.72;box-shadow:none;border-style:dashed}
+@media (max-width:640px){
+  .prog-summary,.prog-units{grid-template-columns:minmax(0,1fr)}
+  .act-list li{flex-wrap:wrap}
+}
+
+/* ---------- Estado «No aprobada» (distinto de «Pendiente») ---------- */
+:root{--fail-bg:#fee2e2;--fail-text:#991b1b}
+@media (prefers-color-scheme:dark){:root{--fail-bg:#4a1d24;--fail-text:#ffb4b4}}
+[data-state="failed"]{display:inline-block;width:fit-content;padding:.15em .65em;border-radius:1em;font-weight:700;background:var(--fail-bg);color:var(--fail-text)}
+.act-list [data-state="failed"]{font-size:12px;padding:.3em .85em;white-space:nowrap;text-align:right}

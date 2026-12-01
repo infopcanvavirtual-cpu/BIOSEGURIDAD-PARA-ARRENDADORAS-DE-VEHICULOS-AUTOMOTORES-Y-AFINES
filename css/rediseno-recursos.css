@@ -1,0 +1,145 @@
+/* Rediseño de las páginas de recursos (presentación, material, juego, evaluación).
+   Se carga al final del <head>. Solo pantalla: no afecta la impresión del material. */
+@media screen {
+
+/* ---------- Comunes (presentación y juego) ---------- */
+main>a:first-child{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--accent);font-weight:700;text-decoration:none;box-shadow:var(--shadow)}
+main>a:first-child:hover{border-color:var(--accent)}
+main>h1{margin:22px 0 16px;font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.015em;color:var(--text)}
+main>h1+p{color:var(--muted);max-width:68ch}
+button{border-radius:12px;font-weight:700;transition:border-color .15s,background-color .15s,transform .15s}
+button:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+main>a[href$="evaluacion.html"]{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;background:var(--yellow);color:var(--on-gold);font-weight:800;text-decoration:none;box-shadow:0 10px 24px -12px var(--yellow)}
+main>a[href$="evaluacion.html"]:hover{background:#e8c25a}
+
+/* ---------- Presentación ---------- */
+#player .stage{border-radius:22px;overflow:hidden;box-shadow:var(--shadow-hover)}
+.unified-slide{background:linear-gradient(135deg,#07111f,#0b1f3a 70%)}
+.unified-slide .slide-body{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+#player nav{justify-content:center;gap:.6rem;margin:16px 0 0;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+#player nav button{min-width:44px;padding:.55em 1.1em;background:var(--bg)}
+#player #next{background:var(--yellow);color:var(--on-gold);border-color:transparent}
+#player #next:hover:not(:disabled){background:#e8c25a;border-color:transparent}
+#player #counter{min-width:72px;padding:.4em 1em;text-align:center;font-weight:800;border-radius:99px;background:var(--gold-soft);color:var(--text)}
+#player:fullscreen nav{margin-top:12px}
+details{border-radius:18px;box-shadow:var(--shadow)}
+details summary{min-height:44px;display:flex;align-items:center}
+.transcript h2{font-size:1.15rem}
+
+/* ---------- Juego ---------- */
+.board{border-radius:22px;padding:clamp(20px,4vw,32px);box-shadow:var(--shadow)}
+.board h2{margin:0 0 12px}
+#game #counter{display:inline-block;margin:0 0 14px;padding:.3em .9em;border-radius:99px;background:var(--gold-soft);color:var(--pill-text);font-size:.85rem;font-weight:800}
+#game #question{margin:0 0 18px;font-size:clamp(1.2rem,2.6vw,1.55rem);line-height:1.3}
+#game #question:focus{outline:none}
+#choices{display:grid;gap:12px}
+#choices button{width:100%;margin:0!important;padding:16px 18px;text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);font-size:1rem}
+#choices button:hover:not(:disabled){border-color:var(--accent);background:var(--surface)}
+#choices button:disabled{opacity:1;cursor:default;color:var(--muted)}
+#feedback{margin:16px 0;min-height:1.5em;font-weight:600}
+#feedback.fb-ok,#feedback.fb-bad{padding:12px 16px;border-radius:12px}
+#feedback.fb-ok{background:var(--ok-bg);color:var(--ok-text)}
+#feedback.fb-bad{background:var(--fail-bg,#fee2e2);color:var(--fail-text,#991b1b)}
+.board #next{background:var(--yellow);color:var(--on-gold);border-color:transparent}
+.board #next:hover:not(:disabled){background:#e8c25a;border-color:transparent}
+#tiles{gap:.6rem}
+#tiles button{padding:.7em 1.1em;background:var(--bg);border:2px solid var(--line);border-radius:14px}
+#tiles button:hover:not(:disabled){border-color:var(--accent);background:var(--surface)}
+#sequence{margin:8px 0 16px;padding:12px 12px 12px 2.2rem;border-left:0;border:2px dashed var(--line);border-radius:14px;min-height:3.5rem}
+#sequence li{padding:.35rem .3rem;color:var(--text);font-weight:600}
+#check{background:var(--yellow)!important;color:var(--on-gold)!important;border-color:transparent}
+#check:disabled{opacity:.5}
+
+/* ---------- Evaluación ---------- */
+.shell .top a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.shell .hero{position:relative;overflow:hidden;border:0;border-bottom:4px solid var(--yellow);border-radius:24px}
+.shell .hero::before{content:"";position:absolute;right:-110px;top:-110px;width:340px;height:340px;border-radius:50%;border:2px solid rgba(217,172,50,.3);box-shadow:0 0 0 54px rgba(255,255,255,.04),0 0 0 108px rgba(255,255,255,.03);pointer-events:none}
+.shell .hero>*{position:relative}
+.shell .panel{border-radius:22px;box-shadow:var(--shadow)}
+.shell .metric{border-radius:16px}
+.shell .metric b{font-variant-numeric:tabular-nums}
+.shell .bar,.shell .bar>div{border-radius:99px}
+.shell .bar>div{background:var(--yellow)}
+.shell .choice{border-radius:14px;padding:16px;transition:border-color .15s,background-color .15s}
+.shell .choice.selected{border-color:var(--yellow)}
+.shell .letter{border-radius:10px}
+.shell .btn{border-radius:12px;min-height:48px;font-weight:800}
+.shell .btn.primary{background:var(--yellow);color:var(--on-gold);border-color:transparent}
+.shell .btn.primary:hover:not(:disabled){background:#e8c25a}
+
+/* ---------- Material: solo alinea los botones con el resto ---------- */
+.wrap .top a.back{display:inline-flex;align-items:center;min-height:44px}
+
+@media (max-width:640px){
+  #player nav{gap:.4rem;padding:10px}
+  #player nav button{flex:1 1 auto}
+  #player #counter{order:-1;flex:1 0 100%}
+  main>a[href$="evaluacion.html"]{width:100%;justify-content:center}
+}
+}
+
+/* ===== Libro (material de estudio): cabecera compacta, pasos, índice y lista de verificación ===== */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media screen {
+:root{--lb-ok-bg:#e3f4ea;--lb-ok:#11633a;--lb-warn-bg:#fbf1d5;--lb-warn:#664900}
+@media (prefers-color-scheme:dark){:root{--lb-ok-bg:#123d2a;--lb-ok:#8fe0b2;--lb-warn-bg:#3a2f12;--lb-warn:#f2cf6b}}
+
+/* Cabecera compacta */
+.wrap>.hero{padding:clamp(22px,3.2vw,34px) clamp(22px,4vw,44px);border-radius:24px}
+.wrap>.hero h1{font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.2;margin:8px 0}
+.wrap>.hero p{font-size:.98rem;line-height:1.6}
+.wrap>.hero .actions{margin-top:16px}
+.wrap .btn{border-radius:12px;min-height:46px}
+
+/* Pestañas de capítulos: fijas arriba mientras se lee */
+.layout{display:block;margin-top:18px}
+.toc{position:sticky;top:0;z-index:20;padding:10px 0;margin:0 0 8px;border:0;border-radius:0;background:var(--bg);box-shadow:none}
+.toc strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.toc nav{counter-reset:t;display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.toc a{counter-increment:t;flex:none;display:flex;gap:8px;align-items:center;min-height:44px;padding:0 16px 0 10px;border:1.5px solid var(--line);border-radius:99px;background:var(--panel);color:var(--muted);font-weight:700;font-size:.85rem;line-height:1.2;text-decoration:none;white-space:nowrap}
+.toc a::before{content:counter(t);flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--text);font-size:.72rem;font-weight:800}
+.toc a:hover{border-color:var(--blue);text-decoration:none}
+.toc a.on{background:var(--yellow);border-color:var(--yellow);color:#0b1f3a}
+.toc a.on::before{background:#0b1f3a;color:var(--yellow)}
+.toc a.vista::before{content:"\2713";background:var(--lb-ok-bg);color:var(--lb-ok)}
+
+/* Barra de progreso de lectura */
+.libro-progreso{position:fixed;top:0;left:0;right:0;height:4px;z-index:30;background:var(--soft)}
+.libro-progreso i{display:block;height:100%;width:0;background:var(--yellow);transition:width .12s linear}
+
+/* Capítulos: numeral grande + contenido, separados por una línea */
+.libro-cap .section{position:relative;display:block;padding:36px 0 40px 170px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;scroll-margin-top:84px}
+.libro-cap .section:last-of-type{border-bottom:0}
+.libro-cap .section::before{content:attr(data-num);position:absolute;left:0;top:26px;font-size:clamp(4.5rem,9vw,7.5rem);line-height:.9;font-weight:800;letter-spacing:-.04em;color:var(--soft);pointer-events:none}
+.libro-cap .section h2{margin:0 0 14px;font-size:clamp(1.5rem,3vw,2rem)}
+.libro-cap .section p,.libro-cap .section li{font-size:1.04rem;line-height:1.75}
+.libro-cap .section>p{max-width:70ch}
+
+/* Caso práctico: etiqueta vertical + texto */
+.caso{margin-top:22px;max-width:70ch;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.caso h3{margin:0;writing-mode:vertical-rl;transform:rotate(180deg);padding:12px 8px;border-radius:10px;background:var(--lb-warn-bg);color:var(--lb-warn);font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;text-align:center;white-space:nowrap}
+.caso p{margin:0 0 10px;color:var(--text)}
+.caso p:last-child{margin-bottom:0}
+
+/* Cierre de lectura */
+.libro-cap #read-done{display:none}
+.libro-cap #read-status{font-weight:700;color:var(--lb-ok)}
+
+/* Lista de verificación */
+.check{padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.check select{-webkit-appearance:none;appearance:none;min-height:44px;padding:0 40px 0 14px;border:2px solid var(--line);border-radius:12px;font-weight:700;cursor:pointer;
+  background-color:var(--panel);background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.check select[data-v="Cumplo"]{border-color:var(--lb-ok);background-color:var(--lb-ok-bg);color:var(--lb-ok)}
+.check select[data-v="Debo mejorar"]{border-color:var(--yellow);background-color:var(--lb-warn-bg);color:var(--lb-warn)}
+textarea{min-height:120px;border-radius:14px;padding:14px}
+
+@media (max-width:800px){
+  .toc{position:sticky}
+  .toc nav{flex-wrap:nowrap;gap:8px}
+  .libro-cap .section{padding:28px 0 32px}
+  .libro-cap .section::before{position:static;display:block;margin-bottom:6px;font-size:3.5rem}
+  .caso{grid-template-columns:minmax(0,1fr)}
+  .caso h3{writing-mode:horizontal-tb;transform:none;padding:6px 12px;justify-self:start}
+}
+}
