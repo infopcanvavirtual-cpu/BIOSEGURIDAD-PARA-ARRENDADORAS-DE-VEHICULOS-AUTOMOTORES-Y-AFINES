@@ -17,12 +17,9 @@ Proyecto piloto frontend estático. Conserva la navegación de la versión 2.0.
 
 ## Archivos oficiales pendientes
 
-Colocar en `assets/images/` estos archivos (con estos nombres exactos):
-- `banner-bioseguridad.jpg` — banner oficial del curso.
-- `gobierno-honduras.png` — logo oficial del Gobierno de Honduras.
-- `infop.png` — logo oficial de INFOP.
+Logos de INFOP Virtual ya incluidos: `assets/images/infop.png` (color) e `infop-blanco.png` (modo oscuro).
 
-Si faltan, la portada muestra un reemplazo tipográfico y los logos no aparecen.
+Pendiente: `assets/images/banner-bioseguridad.jpg`, banner del curso (aún en diseño). Mientras falte, la portada muestra un reemplazo tipográfico.
 
 ## Prueba
 
