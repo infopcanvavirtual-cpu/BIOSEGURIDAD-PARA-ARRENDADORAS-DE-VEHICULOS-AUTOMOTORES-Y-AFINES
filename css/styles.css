@@ -43,6 +43,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .institutional-logos{margin-left:auto;display:flex;align-items:center;gap:12px;min-height:34px}
 .official-logo{max-height:34px;max-width:125px;object-fit:contain}
 .official-logo.missing{display:none}
+.official-logo-infop{max-height:50px}
 
 /* CONTENIDO */
 .content{width:min(1120px,92%);margin:34px auto 60px;flex:1;min-width:0}

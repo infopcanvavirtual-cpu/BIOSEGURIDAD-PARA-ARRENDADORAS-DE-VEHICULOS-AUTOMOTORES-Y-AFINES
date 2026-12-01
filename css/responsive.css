@@ -24,6 +24,7 @@
   .unit-card{flex-wrap:wrap}
   .unit-cta{width:100%;justify-content:flex-end}
   .official-logo{max-width:70px;max-height:26px}
+  .official-logo-infop{max-height:40px}
   .institutional-logos{gap:6px}
   .pill{display:none}
 }
