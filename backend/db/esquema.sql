@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS pregunta (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   unidad_id     INT UNSIGNED NOT NULL,
   criterio_id   INT UNSIGNED NULL,
+  clave         VARCHAR(32)  NOT NULL,          -- id del banco, p. ej. u01-p03
   categoria     VARCHAR(100) NOT NULL,
   enunciado     TEXT         NOT NULL,
   contexto      TEXT         NULL,
@@ -45,6 +46,7 @@ CREATE TABLE IF NOT EXISTS pregunta (
   explicacion   TEXT         NULL,
   activa        BOOLEAN      NOT NULL DEFAULT TRUE,
   creado        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_pregunta_clave (unidad_id, clave),
   KEY ix_pregunta_unidad (unidad_id, activa, categoria),
   CONSTRAINT fk_pregunta_unidad FOREIGN KEY (unidad_id) REFERENCES unidad(id),
   CONSTRAINT fk_pregunta_criterio FOREIGN KEY (criterio_id) REFERENCES criterio(id),
@@ -59,7 +61,12 @@ CREATE TABLE IF NOT EXISTS plataforma (
   issuer        VARCHAR(255) NOT NULL,
   client_id     VARCHAR(255) NOT NULL,
   deployment_id VARCHAR(255) NOT NULL,
-  UNIQUE KEY uq_plataforma (issuer, client_id, deployment_id)
+  auth_login_url VARCHAR(500) NOT NULL,         -- authorization_endpoint (OIDC)
+  auth_token_url VARCHAR(500) NOT NULL,         -- token_endpoint (servicios: AGS)
+  jwks_url      VARCHAR(500) NOT NULL,          -- claves públicas de Moodle
+  activa        BOOLEAN      NOT NULL DEFAULT TRUE,
+  creado        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_plataforma (issuer, client_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS promocion (
@@ -111,9 +118,10 @@ CREATE TABLE IF NOT EXISTS matricula (
 -- Actividad -------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS intento (
-  id            CHAR(36)     NOT NULL PRIMARY KEY,   -- attemptId (UUID), clave de idempotencia
+  id            VARCHAR(64)  NOT NULL PRIMARY KEY,   -- attemptId, clave de idempotencia
   matricula_id  INT UNSIGNED NOT NULL,
   unidad_id     INT UNSIGNED NOT NULL,
+  banco_version INT UNSIGNED NOT NULL DEFAULT 1,
   numero        TINYINT UNSIGNED NOT NULL,
   iniciado      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   finalizado    DATETIME     NULL,
@@ -126,10 +134,9 @@ CREATE TABLE IF NOT EXISTS intento (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS respuesta (
-  intento_id    CHAR(36)     NOT NULL,
+  intento_id    VARCHAR(64)  NOT NULL,
   pregunta_id   INT UNSIGNED NOT NULL,
   orden         TINYINT UNSIGNED NOT NULL,       -- posición en que se mostró
-  orden_opciones JSON        NOT NULL,           -- cómo se barajaron las opciones
   eleccion      TINYINT UNSIGNED NULL,           -- índice original elegido
   es_correcta   BOOLEAN      NULL,
   PRIMARY KEY (intento_id, orden),
@@ -154,7 +161,7 @@ CREATE TABLE IF NOT EXISTS evento (
 CREATE TABLE IF NOT EXISTS envio_nota (
   id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   matricula_id  INT UNSIGNED NOT NULL,
-  intento_id    CHAR(36)     NOT NULL,
+  intento_id    VARCHAR(64)  NOT NULL,
   nota          DECIMAL(5,2) NOT NULL,           -- 0 a 100
   estado        ENUM('pendiente','enviado','error') NOT NULL DEFAULT 'pendiente',
   reintentos    TINYINT UNSIGNED NOT NULL DEFAULT 0,
@@ -165,4 +172,25 @@ CREATE TABLE IF NOT EXISTS envio_nota (
   KEY ix_envio_estado (estado),
   CONSTRAINT fk_envio_matricula FOREIGN KEY (matricula_id) REFERENCES matricula(id),
   CONSTRAINT fk_envio_intento FOREIGN KEY (intento_id) REFERENCES intento(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- LTI ------------------------------------------------------------------
+
+-- Estado del inicio de sesión OIDC. Se guarda en la BD y no en cookies porque el curso
+-- se abre dentro de un iframe de Moodle, donde los navegadores bloquean cookies de terceros.
+CREATE TABLE IF NOT EXISTS lti_estado (
+  state         VARCHAR(64)  NOT NULL PRIMARY KEY,
+  nonce         VARCHAR(64)  NOT NULL,
+  plataforma_id INT UNSIGNED NOT NULL,
+  creado        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY ix_lti_estado_creado (creado),
+  CONSTRAINT fk_lti_estado_plataforma FOREIGN KEY (plataforma_id) REFERENCES plataforma(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Par de claves RSA de la herramienta: la pública se publica en /lti/jwks.
+CREATE TABLE IF NOT EXISTS herramienta_clave (
+  kid           VARCHAR(64)  NOT NULL PRIMARY KEY,
+  privada       JSON         NOT NULL,
+  publica       JSON         NOT NULL,
+  creado        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

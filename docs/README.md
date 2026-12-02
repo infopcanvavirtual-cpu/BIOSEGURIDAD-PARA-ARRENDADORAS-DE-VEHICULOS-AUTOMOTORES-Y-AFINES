@@ -13,11 +13,11 @@ Bioseguridad es el curso piloto de la plantilla maestra.
 | [06 · Decisiones](06-decisiones.md) | Decisiones técnicas tomadas y por qué |
 | [07 · Ruta](07-ruta.md) | Fases de implementación |
 | [08 · Manual del virtualizador](08-manual-virtualizador.md) | Cómo crear un curso nuevo con la plantilla maestra |
+| [09 · Instalación de pruebas](09-instalacion-pruebas.md) | Backend con Docker, túnel de Cloudflare y registro en Moodle |
 
 Los diagramas están escritos en [Mermaid](https://mermaid.js.org/): GitHub los dibuja
 directamente al abrir cada archivo. Para editarlos se cambia el texto del bloque `mermaid`.
 
 ## Manuales (se escriben en las fases siguientes)
 
-- Manual del administrador de Moodle: registrar la herramienta LTI y agregar el curso a una promoción.
 - Manual del usuario del panel: consultar reportes por promoción, sección y alumno.

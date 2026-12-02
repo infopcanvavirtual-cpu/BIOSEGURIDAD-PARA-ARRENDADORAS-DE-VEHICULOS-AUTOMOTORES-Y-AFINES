@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../../css/recursos-unidad.css">
 <link rel="stylesheet" href="../../css/evaluacion.css">
 <link rel="stylesheet" href="../../css/rediseno-recursos.css">
-<script src="../../data/curso.js"></script>
+<script src="../../data/curso.js"></script><script src="../../js/lti.js"></script>
 <script src="../../js/progress.js"></script>
 </head>
 <body>
@@ -58,6 +58,7 @@
     <h2 style="margin-top:15px">Resultado del cuestionario</h2>
     <p id="score" style="font-size:clamp(2.4rem,7vw,4rem);font-weight:900;color:var(--accent);margin:5px 0"></p>
     <p id="summary"></p>
+    <p id="envio" class="note hidden" role="status"></p>
     <div class="status">
       <div class="metric"><b id="hits"></b><span>Correctas</span></div>
       <div class="metric"><b id="misses"></b><span>Por reforzar</span></div>
