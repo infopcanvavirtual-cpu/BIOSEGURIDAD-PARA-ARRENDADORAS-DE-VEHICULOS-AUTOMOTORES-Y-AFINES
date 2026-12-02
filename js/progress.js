@@ -9,7 +9,8 @@
   const TOTAL_ACTIVITIES = activities.length * units.length;
   const fromPath = location.pathname.match(/\/und-(\d{2})\//)?.[1];
   const current = units.includes(fromPath) ? fromPath : undefined;
-  const prefix = (curso.id ? curso.id.replace(/^infop-/, "infop.") : "infop.bioseguridad") + ".v1.";
+  const usuario = window.INFOPLti?.usuario?.();
+  const prefix = (curso.id ? curso.id.replace(/^infop-/, "infop.") : "infop.bioseguridad") + ".v1." + (usuario ? "u" + usuario.replace(/[^\w]/g, "_") + "." : "");
   const attemptsPrefix = prefix + "intento.";
   // Reglas de aprobación (revisión 2026-12-01): 8 de 10 por unidad, 2 intentos, se conserva el mejor.
   const PASS = curso.evaluacion?.aprobarUnidad ?? 8;
