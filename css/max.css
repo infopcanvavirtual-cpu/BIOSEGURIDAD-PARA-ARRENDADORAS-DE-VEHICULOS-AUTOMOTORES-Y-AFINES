@@ -31,7 +31,7 @@ button:hover:not(:disabled){transform:none}
 
 /* ---------- Portada ---------- */
 .portada{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,29%,310px);column-gap:16px;border-radius:28px;overflow:hidden;color:#fff;background:linear-gradient(120deg,var(--mx-noche) 20%,var(--mx-azul) 78%,#1b4f95)}
-.portada-arte{position:absolute;inset:0 0 auto;width:100%;height:calc(100% - 84px);color:rgba(242,207,107,.42)}
+.portada-arte{position:absolute;top:0;right:0;bottom:auto;left:0;width:100%;height:calc(100% - 84px);color:rgba(242,207,107,.42)}
 .portada-texto{position:relative;padding:clamp(28px,4.5vw,54px) 0 clamp(28px,4vw,48px) clamp(24px,4.4vw,52px)}
 .portada .eyebrow{color:#f2cf6b}
 .portada h1{color:#fff;font-size:clamp(28px,3.5vw,44px);margin:12px 0 18px}
@@ -108,7 +108,7 @@ button:hover:not(:disabled){transform:none}
 @keyframes aqui{to{translate:0 -6px}}
 .abre .hito{animation:guia-llave .8s .6s cubic-bezier(.3,1.7,.5,1) backwards}
 .terreno-max{position:absolute;width:13%;height:auto;transform:translate(-50%,-94%);pointer-events:none;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 6px 5px rgba(4,12,26,.4))}
-.ruta-mapa .confeti{position:absolute;inset:-40px 0 0;z-index:3}
+.ruta-mapa .confeti{position:absolute;top:-40px;right:0;bottom:0;left:0;z-index:3}
 @media (max-width:640px){
   .ruta-mapa[data-modo="terreno"]{margin:14px -12px 10px}
   [data-modo="terreno"] .paradas .parada-enlace{padding:4px;gap:0}
@@ -212,7 +212,7 @@ button.max-cerrar{position:absolute;right:8px;top:8px;display:grid;place-items:c
 button.max-cerrar:hover{background:rgba(127,160,210,.25)}
 
 /* ---------- Guía-juego ---------- */
-.guia{position:fixed;inset:0;z-index:500;pointer-events:none}
+.guia{position:fixed;top:0;right:0;bottom:0;left:0;z-index:500;pointer-events:none}
 .guia:not(.con-foco){background:rgba(4,12,26,.78);pointer-events:auto}
 .guia:not(.con-foco) .guia-foco{display:none}
 .guia-foco{position:fixed;border-radius:16px;border:3px solid #f2cf6b;box-shadow:0 0 0 200vmax rgba(4,12,26,.72);animation:guia-late 1.5s ease-in-out infinite}
@@ -258,6 +258,9 @@ button.max-cerrar:hover{background:rgba(127,160,210,.25)}
 .guia-opciones button span{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--mx-tinte);font-weight:700}
 .guia-opciones [aria-pressed="true"]{border-color:#d9ac32;background:var(--mx-tinte)}
 .guia-panel button:focus-visible{outline:3px solid #5b8fd6;outline-offset:2px}
+
+/* Respaldo para navegadores sin aspect-ratio (iOS 14) */
+@supports not (aspect-ratio:16/9){.video-frame{position:relative;height:0;padding-top:56.25%}.video-frame iframe{position:absolute;top:0;left:0}}
 
 /* ---------- Tableta y teléfono ---------- */
 @media (max-width:1024px){
@@ -340,7 +343,7 @@ button.max-cerrar:hover{background:rgba(127,160,210,.25)}
 .obra .mata{fill:#2f8f5b}.obra .mata.clara{fill:#56b27e}
 .obra .cae{animation:cae .75s cubic-bezier(.4,0,.6,1) .15s backwards;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes cae{0%{transform:translateY(-130px);opacity:0}30%{opacity:1}55%{transform:translateY(0) scale(1.07,.86)}75%{transform:translateY(-7px) scale(.98,1.04)}100%{transform:none}}
-.confeti{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.confeti{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none}
 .confeti i{position:absolute;top:-16px;width:10px;height:15px;border-radius:2px;animation:confeti linear forwards}
 .confeti .oro{background:#e8c25a}.confeti .cielo{background:#5b8fd6}.confeti .blanco{background:#fff}
 @keyframes confeti{to{transform:translate(var(--x),105vh) rotate(var(--g))}}
@@ -351,7 +354,7 @@ button.max-cerrar:hover{background:rgba(127,160,210,.25)}
   .guia-panel h2,.grande h2{font-size:1.16rem;margin:0 32px 5px 0}
   .guia-panel .guia-cuerpo>p{font-size:1rem}
   .guia-panel.grande{flex-direction:column;align-items:center}
-  .grande .guia-max{order:0;height:min(230px,30dvh);max-width:80%;margin:0 0 -10px}
+  .grande .guia-max{order:0;height:200px;height:min(230px,30dvh);max-width:80%;margin:0 0 -10px}
   .grande .guia-caja{align-self:stretch}
   .grande .guia-caja::before{left:50%;top:-16px;margin-left:-12px;border:12px solid transparent;border-top:0;border-bottom:14px solid #d9ac32}
   .grande .guia-caja::after{display:none}

@@ -74,7 +74,7 @@
   let palabras = 0;
   function hablar(texto, i) {
     if (i === 0) palabras = 0;
-    return el("p", {}, texto.split(/(?<= )/).map(t => { const s = el("span", { class: "voz" }, t); s.style.animationDelay = `${palabras++ * 38}ms`; return s; }));
+    return el("p", {}, (texto.match(/\S+\s*/g) || []).map(t => { const s = el("span", { class: "voz" }, t); s.style.animationDelay = `${palabras++ * 38}ms`; return s; }));
   }
 
   /** Muestra un paso. objetivo: nodo a iluminar; tocar(evento): se llama cuando la persona lo pulsa. */

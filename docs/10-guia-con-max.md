@@ -28,3 +28,18 @@
 - No suma avance ni nota. Guarda su estado en `localStorage` con el mismo prefijo del curso, sufijo `guia-max` (`vista` o `hecha`).
 - Para volver a verla como alumno nuevo, abre el curso en una ventana de incógnito.
 - `js/progress.js` ahora emite `infop:actividad` (actividad recién completada) e `infop:progreso`. Las reglas de aprobación no cambiaron.
+
+## Navegadores compatibles
+
+| Navegador | Desde |
+| --- | --- |
+| Safari en iPhone y iPad | iOS 14.5 |
+| Chrome, Edge, Opera, Brave y Samsung Internet | Versiones de 2021 en adelante |
+| Firefox | Versiones de 2021 en adelante |
+
+- `js/compat.js` completa funciones que faltan en navegadores de hace unos años y avisa si son demasiado antiguos. Debe ser el primer script de cada página.
+- Probado en los motores Chromium y WebKit (el de Safari), dentro de un visor como el de Moodle. Faltan Firefox y teléfonos físicos.
+- No usar expresiones regulares con `(?<=` o `(?<!`: impiden abrir el archivo completo en iOS 16.3 o anterior.
+- En las diapositivas, los tamaños se escriben `calc(N*var(--cq))` en lugar de `Ncqw`.
+- **Simulador de Chrome:** dentro de Moodle muestra el curso reducido si la densidad (DPR) no es 1. Usa DPR 1 o un teléfono real.
+- Opera Mini en modo de ahorro extremo no ejecuta bien páginas interactivas y no es compatible.
