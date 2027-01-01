@@ -26,6 +26,8 @@ window.INFOP_CURSO = {
   "unidades": [
     {
       "id": "01",
+      "ilustracion": "manos",
+      "edificio": { "tipo": "higiene", "nombre": "Estación de higiene" },
       "titulo": "Bioseguridad y desinfección personal",
       "tituloCurricular": "Medidas de bioseguridad y desinfección personal",
       "descripcion": "Aprende a identificar riesgos y aplicar prácticas de higiene y protección personal en el trabajo de arrendadoras de vehículos.",
@@ -62,6 +64,8 @@ window.INFOP_CURSO = {
     },
     {
       "id": "02",
+      "ilustracion": "vehiculo",
+      "edificio": { "tipo": "taller", "nombre": "Taller de limpieza" },
       "titulo": "Medidas de bioseguridad específicas para arrendadoras de vehículos",
       "tituloCurricular": "Medidas de bioseguridad específicas para arrendadoras de vehículos",
       "descripcion": "Acompaña un vehículo desde la devolución hasta su próxima entrega y documenta cada cambio de responsable.",
@@ -104,6 +108,8 @@ window.INFOP_CURSO = {
     },
     {
       "id": "03",
+      "ilustracion": "mostrador",
+      "edificio": { "tipo": "ventas", "nombre": "Sala de ventas" },
       "titulo": "Medidas de bioseguridad para el área de ventas y áreas de uso común",
       "tituloCurricular": "Medidas de bioseguridad para el área de ventas y áreas de uso común",
       "descripcion": "Inspecciona una sucursal, registra los hallazgos y comprueba que cada acción correctiva se haya atendido.",

@@ -36,6 +36,14 @@
     return svg;
   }
 
+  /** Ilustración de línea de la unidad (campo "ilustracion" de data/curso.js). */
+  function ilustracion(u, clase) {
+    const svg = icono("il-" + (u.ilustracion || "vehiculo"));
+    svg.setAttribute("class", "il " + clase);
+    svg.setAttribute("viewBox", "0 0 320 150");
+    return svg;
+  }
+
   const horas = n => n === 1 ? "1 hora" : `${n} horas`;
   const numero = id => Number(id);
   const totalActividades = curso.unidades.length * curso.recursos.length;
@@ -87,6 +95,7 @@
 
     document.getElementById("lista-unidades")?.replaceChildren(...curso.unidades.map(u =>
       h("a", { class: "unit-card", href: `unidades/und-${u.id}/index.html` },
+        ilustracion(u, "unit-art"),
         h("span", { class: "unit-num", "aria-hidden": "true" }, u.id),
         h("div", { class: "unit-main" },
           h("span", { class: "badge badge-ok" }, "Disponible"),
@@ -123,8 +132,9 @@
     if (u.horas.practicas) etiquetas.push(`${horas(u.horas.practicas)} ${u.horas.practicas === 1 ? "práctica" : "prácticas"}`);
 
     app.replaceChildren(
-      h("a", { class: "unidad-volver", href: "../../index.html" }, "← Volver al dashboard"),
+      h("a", { class: "unidad-volver", href: "../../index.html" }, "← Volver al inicio del curso"),
       h("header", { class: "unidad-hero" },
+        ilustracion(u, "unidad-art"),
         h("div", { class: "unidad-etiqueta" }, `INFOP Virtual · Unidad ${u.id}`),
         h("h1", {}, u.titulo),
         h("p", {}, u.descripcion),
@@ -136,10 +146,10 @@
         h("div", { class: "unidad-objetivos" }, h("ul", {}, u.objetivosAprendizaje.map(o => h("li", {}, o)))),
       ),
       h("section", { class: "unidad-seccion", "aria-labelledby": "recursos-titulo" },
-        h("h2", { id: "recursos-titulo" }, "Recursos de aprendizaje"),
+        h("h2", { id: "recursos-titulo" }, `Tus ${curso.recursos.length} pasos en esta unidad`),
         h("div", { class: "unidad-recursos" }, curso.recursos.map(r =>
           h("a", { class: "unidad-recurso", href: r.archivo },
-            h("span", { class: "emoji", "aria-hidden": "true" }, r.simbolo),
+            h("span", { class: "emoji", "aria-hidden": "true" }, icono(r.icono)),
             h("strong", {}, r.titulo),
             h("span", {}, u.descripcionRecursos?.[r.tipo] ?? ""),
             h("span", { dataset: { activity: r.tipo } }),
