@@ -20,6 +20,10 @@
   const $ = id => document.getElementById(id);
 
   let banco, preguntas = [], respuestas = [], actual = 0, attemptId;
+  // Con sesión de Moodle (LTI), el servidor es quien cuenta intentos y califica.
+  const lti = window.INFOPLti?.activa?.() ? window.INFOPLti : null;
+  let servidor = null; // avance de esta unidad según el servidor: { usados, restantes, mejor }
+  const PENDIENTES = "infop.intentos-sin-enviar";
 
   // ---------- Textos de la página ----------
   function textos() {
@@ -77,7 +81,7 @@
   }
 
   function intentosRestantes() {
-    const quedan = progreso.attemptsLeft(unidadId);
+    const quedan = Math.min(progreso.attemptsLeft(unidadId), servidor?.restantes ?? Infinity);
     $("attempts-info").textContent = quedan > 0
       ? `Intentos disponibles: ${quedan} de ${reglas.intentos}.`
       : `Ya usaste tus ${reglas.intentos} intentos. Se conserva tu mejor resultado.`;
@@ -131,7 +135,9 @@
     const pendientes = respuestas.filter(v => v === null).length;
     if (pendientes) { $("pending").textContent = `Debes responder las ${pendientes} pregunta(s) pendiente(s) antes de finalizar.`; return; }
     const aciertos = preguntas.reduce((n, p, i) => n + (respuestas[i] === p.correcta ? 1 : 0), 0);
-    progreso.saveQuiz(attemptId, preguntas.map((p, i) => ({ questionId: p.id, choice: respuestas[i] })), aciertos, { bankVersion: banco.version });
+    const responses = preguntas.map((p, i) => ({ questionId: p.id, choice: respuestas[i] }));
+    progreso.saveQuiz(attemptId, responses, aciertos, { bankVersion: banco.version });
+    if (lti) enviarAlServidor({ attemptId, unitId: unidadId, bankVersion: banco.version, responses });
 
     const aprobado = aciertos >= reglas.aprobarUnidad;
     const quedan = intentosRestantes();
@@ -169,6 +175,59 @@
     mostrar("result");
   }
 
+  // ---------- Servidor (solo con sesión de Moodle) ----------
+  function avisoEnvio(texto, tipo = "") {
+    const el = $("envio");
+    el.textContent = texto;
+    el.classList.toggle("hidden", !texto);
+    el.classList.toggle("warning", tipo === "error");
+  }
+
+  function leerPendientes() {
+    try { return JSON.parse(sessionStorage.getItem(PENDIENTES) || "[]"); } catch { return []; }
+  }
+  function guardarPendientes(lista) {
+    try { sessionStorage.setItem(PENDIENTES, JSON.stringify(lista)); } catch { /* sin almacenamiento */ }
+  }
+
+  async function enviarAlServidor(intento) {
+    avisoEnvio("Registrando tu intento en la plataforma…");
+    try {
+      const r = await lti.api("/intentos", { method: "POST", body: JSON.stringify(intento) });
+      guardarPendientes(leerPendientes().filter(x => x.attemptId !== intento.attemptId));
+      servidor = { usados: null, restantes: r.restantes, mejor: null };
+      intentosRestantes();
+      const nota = fmt(r.nota);
+      const aporte = `Cada unidad aporta hasta ${fmt(100 / curso.unidades.length)} puntos.`;
+      avisoEnvio(
+        r.envio === "enviado" ? `Intento registrado. Tu nota del curso en Moodle va en ${nota} de 100 puntos. ${aporte}` :
+        r.envio === "pendiente" ? `Intento registrado. Tu nota del curso (${nota} de 100 puntos) se enviará a Moodle en unos minutos. ${aporte}` :
+        `Intento registrado (nota del curso: ${nota} / 100). Esta actividad de Moodle no recibe calificaciones; avisa a tu instructor.`);
+    } catch (e) {
+      if (e.estado === 409 || e.estado === 403 || e.estado === 400) {
+        guardarPendientes(leerPendientes().filter(x => x.attemptId !== intento.attemptId));
+        avisoEnvio(`La plataforma no aceptó este intento: ${e.message}`, "error");
+      } else {
+        guardarPendientes([...leerPendientes().filter(x => x.attemptId !== intento.attemptId), intento]);
+        avisoEnvio(e.estado === 401
+          ? "Tu sesión de Moodle venció. Vuelve a abrir el curso desde Moodle para registrar este intento."
+          : "No se pudo conectar con la plataforma. Tu intento quedó guardado y se enviará al volver a esta página.", "error");
+      }
+    }
+  }
+
+  async function sincronizar() {
+    if (!lti) return;
+    for (const intento of leerPendientes()) await enviarAlServidor(intento);
+    try {
+      const s = await lti.api("/sesion");
+      servidor = s.unidades?.[unidadId] ?? null;
+      intentosRestantes();
+    } catch (e) {
+      $("attempts-info").textContent += e.estado === 401 ? " (Sesión de Moodle vencida: vuelve a abrir el curso desde Moodle.)" : "";
+    }
+  }
+
   // ---------- Arranque ----------
   if (!curso || !unidad || !progreso) {
     $("load-error").hidden = false;
@@ -197,6 +256,7 @@
       return;
     }
     intentosRestantes();
+    sincronizar();
   };
   script.onerror = () => { $("load-error").hidden = false; };
   document.body.append(script);

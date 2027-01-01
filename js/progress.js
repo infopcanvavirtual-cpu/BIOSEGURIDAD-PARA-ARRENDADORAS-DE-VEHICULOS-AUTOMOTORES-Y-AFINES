@@ -9,7 +9,8 @@
   const TOTAL_ACTIVITIES = activities.length * units.length;
   const fromPath = location.pathname.match(/\/und-(\d{2})\//)?.[1];
   const current = units.includes(fromPath) ? fromPath : undefined;
-  const prefix = (curso.id ? curso.id.replace(/^infop-/, "infop.") : "infop.bioseguridad") + ".v1.";
+  const usuario = window.INFOPLti?.usuario?.();
+  const prefix = (curso.id ? curso.id.replace(/^infop-/, "infop.") : "infop.bioseguridad") + ".v1." + (usuario ? "u" + usuario.replace(/[^\w]/g, "_") + "." : "");
   const attemptsPrefix = prefix + "intento.";
   // Reglas de aprobación (revisión 2026-12-01): 8 de 10 por unidad, 2 intentos, se conserva el mejor.
   const PASS = curso.evaluacion?.aprobarUnidad ?? 8;
@@ -54,8 +55,10 @@
   function complete(activity) {
     if (!current || !unlocked(current) || !activities.includes(activity)) return;
     const key = activityKey(current, activity);
-    if (!read(key)) write(key, new Date().toISOString());
+    const nueva = !read(key);
+    if (nueva) write(key, new Date().toISOString());
     renderizar();
+    if (nueva) window.dispatchEvent(new CustomEvent("infop:actividad", {detail:{unitId:current, activity}}));
     if (!persistent && !document.getElementById("storage-warning")) {
       const msg = document.createElement("p");
       msg.id = "storage-warning"; msg.setAttribute("role", "status");
@@ -129,9 +132,10 @@
       const cta=el.querySelector(".unit-cta"); if(cta) cta.textContent=open?"Abrir unidad →":"Requiere aprobar la unidad anterior";
     });
     const grade=document.querySelector("[data-total-grade]");
+    window.dispatchEvent(new CustomEvent("infop:progreso"));
     if(grade) grade.textContent=fmt.format(units.reduce((s,u)=>s+best(u),0)*100/TOTAL_POINTS)+" / 100 puntos";
   }
-  window.INFOPProgress={done,complete,renderizar,saveQuiz,pendingAttempts,passed,unlocked,attemptsUsed,attemptsLeft,PASS,MAX_ATTEMPTS};
+  window.INFOPProgress={prefix,units,activities,current,done,complete,renderizar,saveQuiz,pendingAttempts,passed,unlocked,attemptsUsed,attemptsLeft,PASS,MAX_ATTEMPTS};
   window.addEventListener("storage",renderizar);
   window.addEventListener("pageshow",renderizar);
   document.addEventListener("DOMContentLoaded",renderizar);

@@ -53,11 +53,27 @@ La sección no viene en el lanzamiento: el backend la consulta con
 - `attemptId` es la clave de idempotencia: un reintento de envío no duplica la nota.
 - Si Moodle no responde, el envío queda pendiente y se reintenta.
 
-## Configuración en Moodle (por instancia)
+## Rutas del backend
 
-1. Administración del sitio → Plugins → Módulos de actividad → Herramienta externa → Gestionar herramientas.
-2. Registrar la herramienta con versión LTI 1.3, URL de inicio de sesión, URL de lanzamiento y URL de claves públicas del backend.
-3. Activar "Servicios de calificación: usar este servicio para sincronizar calificaciones".
-4. En cada curso (promoción), agregar la actividad y fijar la calificación para aprobar en 80.
+| Ruta | Para qué |
+| --- | --- |
+| `GET /lti/registro` | Registro dinámico: el administrador pega esta URL en Moodle y la herramienta queda configurada sola |
+| `GET·POST /lti/login` | Inicio de sesión OIDC |
+| `POST /lti/launch` | Lanzamiento: verifica la firma de Moodle y abre el curso |
+| `GET /lti/jwks` | Clave pública de la herramienta (Moodle la usa para verificar la petición de token) |
+| `GET /api/sesion` | Avance del alumno según el servidor |
+| `POST /api/intentos` | Registra y califica un intento; envía la nota a Moodle |
+| `/curso/…` | El curso (mismas páginas que en GitHub Pages) |
 
-Los valores exactos de las URL se completan cuando exista el servidor.
+## Seguridad
+
+- Solo se registran los Moodle listados en `MOODLE_PERMITIDOS`.
+- La firma del `id_token` se verifica con las claves públicas de Moodle; se comprueban `issuer`, `client_id`,
+  `deployment_id`, `nonce` y que el `state` se use una sola vez y en menos de 10 minutos.
+- El `state` se guarda en la BD, no en cookies: dentro del iframe de Moodle los navegadores bloquean cookies de terceros.
+- La sesión del alumno es un token firmado de 8 horas que el curso envía en cada llamada a `/api`.
+- El servidor califica con su copia del banco; ignora cualquier puntaje que envíe el navegador.
+
+## Configuración en Moodle
+
+Paso a paso en [09 · Instalación de pruebas](09-instalacion-pruebas.md).

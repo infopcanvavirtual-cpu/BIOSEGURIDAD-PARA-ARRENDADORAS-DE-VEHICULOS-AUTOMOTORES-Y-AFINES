@@ -1,6 +1,6 @@
-# Bioseguridad INFOP Virtual — Dashboard institucional v2.1
+# Bioseguridad INFOP Virtual — versión 2027 con Max
 
-Proyecto piloto frontend estático. Conserva la navegación de la versión 2.0.
+Proyecto piloto. Incluye a Max, la mascota del INFOP: una guía-juego para quien lleva un curso virtual por primera vez y «La arrendadora de Max», que se construye con el avance. Ver [`docs/10-guia-con-max.md`](docs/10-guia-con-max.md).
 
 ## Estructura del repositorio
 
@@ -19,7 +19,7 @@ Proyecto piloto frontend estático. Conserva la navegación de la versión 2.0.
 
 Logos de INFOP Virtual ya incluidos: `assets/images/infop.png` (color) e `infop-blanco.png` (modo oscuro).
 
-Pendiente: `assets/images/banner-bioseguridad.jpg`, banner del curso (aún en diseño). Mientras falte, la portada muestra un reemplazo tipográfico.
+Mascota: `assets/max/` (16 poses optimizadas del paquete oficial).
 
 ## Prueba
 
@@ -27,4 +27,4 @@ Abrir `index.html` con Live Server. Verificar menú, portada, secciones y versi�
 
 ## Limitaciones
 
-El porcentaje es demostrativo, no está conectado con Moodle. No hay registro de calificaciones ni autenticación. El iframe, la integración Moodle y la migración `.mbz` requieren pruebas posteriores.
+El avance se guarda en el navegador. La nota solo llega a Moodle cuando el curso se abre desde la actividad «Herramienta externa», a través del backend: ver [`docs/11-prueba-notas-moodle.md`](docs/11-prueba-notas-moodle.md). Abierto desde GitHub Pages, no registra calificaciones.

@@ -79,3 +79,10 @@ El banco de preguntas va en un archivo aparte que solo lee el servidor, nunca en
 - La Unidad 03 no tiene objetivo escrito.
 - La página 9 indica 08:00 de duración del módulo; el total y la suma de unidades dan 20:00.
 - La portada del curso actual dice "7 horas en total"; la curricular dice 20 horas.
+
+## Campos de la interfaz 2027 (opcionales, en cada unidad)
+
+| Campo | Valores | Para qué |
+| --- | --- | --- |
+| `ilustracion` | `manos`, `vehiculo`, `mostrador` | Dibujo de la tarjeta y la portada de la unidad |
+| `edificio` | `{ "tipo": "higiene" \| "taller" \| "ventas", "nombre": "…" }` | Edificio de la unidad en el terreno de Max (solo cursos de 3 unidades) |
