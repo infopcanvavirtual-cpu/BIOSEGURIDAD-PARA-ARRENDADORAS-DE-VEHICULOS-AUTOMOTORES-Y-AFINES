@@ -4,6 +4,7 @@
 import { config } from './config.js';
 import { notaFinal, intentosRestantes } from './calificacion.js';
 import { enviarNota } from './lti/ags.js';
+import { enviarNotaPorServicioWeb } from './moodle.js';
 
 export class ErrorIntento extends Error {
   constructor(estado, mensaje) { super(mensaje); this.estado = estado; }
@@ -104,12 +105,13 @@ async function resultado(pool, contenido, sesion, unidad, aciertos, attemptId, f
 /** Guarda el envío de la nota y lo intenta de inmediato. Devuelve 'enviado', 'pendiente' o 'sin-lti'. */
 async function enviarNotaDe(pool, matriculaId, attemptId, progreso, contenido, fetchImpl) {
   const [[datos]] = await pool.query(
-    `SELECT pr.lineitem_url, pa.moodle_user_id, pl.*
+    `SELECT pr.lineitem_url, pr.moodle_course_id, pa.moodle_user_id, pl.*
        FROM matricula m JOIN promocion pr ON pr.id = m.promocion_id
        JOIN participante pa ON pa.id = m.participante_id
        JOIN plataforma pl ON pl.id = pr.plataforma_id
       WHERE m.id = ?`, [matriculaId]);
-  if (!datos?.lineitem_url) return 'sin-lti';
+  const actividadId = config.moodleNotasToken ? config.moodleNotasActividades.get(String(datos?.moodle_course_id)) : undefined;
+  if (!datos?.lineitem_url && !actividadId) return 'sin-lti';
 
   await pool.query(
     `INSERT INTO envio_nota (matricula_id, intento_id, nota) VALUES (?, ?, ?)
@@ -119,7 +121,9 @@ async function enviarNotaDe(pool, matriculaId, attemptId, progreso, contenido, f
 
   const completo = Object.values(progreso.unidades).every(u => u.mejor !== null);
   try {
-    const respuesta = await enviarNota(pool, datos, {
+    const respuesta = actividadId ? await enviarNotaPorServicioWeb(datos.issuer, {
+      cursoId: datos.moodle_course_id, actividadId, usuarioId: datos.moodle_user_id, nota: progreso.nota,
+    }, { fetchImpl }) : await enviarNota(pool, datos, {
       lineitem: datos.lineitem_url, userId: datos.moodle_user_id, nota: progreso.nota, completo,
     }, { fetchImpl });
     await pool.query("UPDATE envio_nota SET estado = 'enviado', enviado = NOW(), respuesta_moodle = ? WHERE id = ?", [respuesta.slice(0, 2000), envio.id]);

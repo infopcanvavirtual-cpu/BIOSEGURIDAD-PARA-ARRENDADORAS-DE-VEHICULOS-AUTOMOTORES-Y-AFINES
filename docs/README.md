@@ -16,6 +16,7 @@ Bioseguridad es el curso piloto de la plantilla maestra.
 | [09 · Instalación de pruebas](09-instalacion-pruebas.md) | Backend con Docker, túnel de Cloudflare y registro en Moodle |
 | [10 · Guía con Max y rediseño](10-guia-con-max.md) | Interfaz 2027: guía-juego, terreno y personalización para otros cursos |
 | [11 · Prueba de notas en Moodle](11-prueba-notas-moodle.md) | Resultado del envío de calificaciones y pendientes para producción |
+| [12 · Plan B](12-plan-b.md) | Enviar la nota por servicio web cuando el servidor bloquea la cabecera `Authorization` |
 
 Los diagramas están escritos en [Mermaid](https://mermaid.js.org/): GitHub los dibuja
 directamente al abrir cada archivo. Para editarlos se cambia el texto del bloque `mermaid`.

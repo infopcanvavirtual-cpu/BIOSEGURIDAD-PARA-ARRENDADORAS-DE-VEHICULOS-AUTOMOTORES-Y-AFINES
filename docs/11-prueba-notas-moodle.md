@@ -10,7 +10,7 @@ Prueba de la rama `version-2027-max`, hecha el 1 de enero de 2027. Confirma que 
 | --- | --- |
 | Moodle | 4.5.8 (Build 20251208), código oficial, instalación nueva y local |
 | Base de datos | MariaDB 10.11 |
-| Backend | El de este repositorio, sin cambios, con Node.js 22 |
+| Backend | El de este repositorio, con LTI completo, en Node.js 22 |
 | Registro | Dinámico, LTI 1.3 (`/lti/registro`) |
 | Actividad | Herramienta externa, máxima 100, para aprobar 80 |
 | Usuario | Alumna ficticia con rol estudiante |
@@ -31,7 +31,7 @@ También se comprobó:
 - El curso abre dentro de Moodle, sin pestaña nueva, y Max saluda por el nombre del alumno.
 - Se conserva el mejor intento de la unidad.
 - Los 4 envíos quedaron con estado `enviado` y 0 reintentos en la tabla `envio_nota`.
-- Las 11 pruebas automáticas del backend pasan (`npm test`, con `TEST_DB_NOMBRE`).
+- Las 14 pruebas automáticas del backend pasan (`npm test`, con `TEST_DB_NOMBRE`).
 
 ![La guía de Max dentro de Moodle](img/moodle-guia.webp)
 ![La arrendadora de Max dentro de Moodle](img/moodle-arrendadora.webp)
@@ -41,7 +41,7 @@ También se comprobó:
 
 1. **Cabecera `Authorization`.** El servidor de INFOP no la entrega a Moodle; por eso el registro falló en diciembre de 2026 con `missing_registration_token`. El administrador debe habilitarla (en Apache, `CGIPassAuth On`).
 2. **Servidor del backend.** Debe estar en línea y con HTTPS. Para una demostración sirve el túnel del [documento 09](09-instalacion-pruebas.md).
-3. **El envío por servicio web (plan B)** no está en este repositorio. Si se va a usar mientras se corrige el punto 1, hay que agregarlo a esta rama y probarlo.
+3. **Mientras se corrige el punto 1**, se puede usar el [plan B](12-plan-b.md), que envía la nota por servicio web y ya se probó con la cabecera bloqueada.
 4. El visor que carga el curso desde GitHub Pages **no envía notas**: no pasa por el backend. Para enviarlas, el curso debe abrirse desde la actividad «Herramienta externa».
 
 ## Cómo repetirla

@@ -54,7 +54,8 @@ La prueba de integración crea y borra la BD indicada en `TEST_DB_NOMBRE`: usa u
 | `src/intentos.js` | Califica intentos, aplica reglas y envía la nota |
 | `src/lti/` | LTI 1.3: registro, inicio de sesión, lanzamiento, claves y envío de notas (AGS) |
 | `src/sesion.js` | Token de sesión del alumno |
-| `src/moodle.js` | Lectura opcional del grupo (sección) por servicio web |
+| `src/moodle.js` | Servicios web opcionales: leer el grupo (sección) y enviar la nota (plan B) |
+| `src/registrar.js` | Registro manual de un Moodle ([plan B](../docs/12-plan-b.md)) |
 | `src/db.js` | Conexión a MariaDB |
 | `db/esquema.sql` | Tablas de la BD propia |
 | `test/` | Pruebas con el ejecutor nativo de Node |

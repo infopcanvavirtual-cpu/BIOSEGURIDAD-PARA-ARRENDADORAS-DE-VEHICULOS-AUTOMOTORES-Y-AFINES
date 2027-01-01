@@ -8,6 +8,17 @@ const numero = (valor, porDefecto) => {
   return Number.isFinite(n) && valor !== '' && valor !== undefined ? n : porDefecto;
 };
 
+/** "3067:45210, 3068:45300" -> Map { '3067' => 45210, '3068' => 45300 } */
+export function leerActividades(texto = '') {
+  const mapa = new Map();
+  for (const par of texto.split(',').map(s => s.trim()).filter(Boolean)) {
+    const m = par.match(/^(\d+)\s*:\s*(\d+)$/);
+    if (!m) throw new Error(`MOODLE_NOTAS_ACTIVIDADES: "${par}" debe tener la forma curso:actividad, por ejemplo 3067:45210`);
+    mapa.set(m[1], Number(m[2]));
+  }
+  return mapa;
+}
+
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 
 export const config = Object.freeze({
@@ -21,6 +32,11 @@ export const config = Object.freeze({
   raizCurso: path.resolve(process.env.RAIZ_CURSO ?? path.resolve(aqui, '..', '..')),
   // Token de servicio web de Moodle, solo lectura, para leer el grupo (sección) del alumno. Opcional.
   moodleWsToken: process.env.MOODLE_WS_TOKEN ?? '',
+  // Plan B: envío de la nota por servicio web, para servidores que bloquean la cabecera Authorization.
+  // Si hay token y el curso está en la lista, la nota va por aquí; si no, por LTI (AGS). Ver docs/12-plan-b.md.
+  moodleNotasToken: process.env.MOODLE_NOTAS_TOKEN ?? '',
+  // Lista "curso:actividad" separada por comas. Ej.: 3067:45210
+  moodleNotasActividades: leerActividades(process.env.MOODLE_NOTAS_ACTIVIDADES),
   // Direcciones de Moodle que pueden registrarse (separadas por coma). Evita que un sitio ajeno
   // se registre por su cuenta. Ej.: https://moodle.infop.hn,https://virtual.infop.hn
   moodlePermitidos: (process.env.MOODLE_PERMITIDOS ?? '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean),
