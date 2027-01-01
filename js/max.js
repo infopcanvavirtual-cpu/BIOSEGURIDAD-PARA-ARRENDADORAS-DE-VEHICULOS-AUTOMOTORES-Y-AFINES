@@ -146,7 +146,7 @@
     window.addEventListener("infop:quiz-attempt", e => {
       const n = e.detail.correctCount, quedan = P.attemptsLeft(unidad.id);
       const ok = n >= ev.aprobarUnidad;
-      const ultima = unidad.id === curso.unidades.at(-1).id;
+      const ultima = unidad.id === curso.unidades[curso.unidades.length - 1].id;
       const texto = ok ? (ultima ? "¡Llegaste a la meta! Aprobaste la última unidad del curso." : "¡Aprobaste! Se abrió la siguiente unidad de tu ruta.") :
         quedan > 0 ? "Todavía no, pero te queda otro intento. Repasa el material y vuelve con calma." :
         "Se terminaron tus intentos. Comunícate con tu instructor para saber cómo continuar.";

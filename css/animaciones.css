@@ -39,7 +39,7 @@
 
 /* Barra de progreso: brillo suave que recorre el relleno */
 .progress-track>div{position:relative;overflow:hidden}
-.progress-track>div::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-100%);animation:barrido 3.2s ease-in-out infinite}
+.progress-track>div::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-100%);animation:barrido 3.2s ease-in-out infinite}
 @keyframes barrido{to{transform:translateX(100%)}}
 
 /* Micro-interacciones */

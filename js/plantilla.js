@@ -163,7 +163,7 @@
   }
 
   function listaNatural(items) {
-    return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} y ${items.at(-1)}`;
+    return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
   }
 
   const app = document.getElementById("unidad-app");

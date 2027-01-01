@@ -6,6 +6,13 @@ const next = document.getElementById("next");
 const player = document.getElementById("player");
 const full = document.getElementById("full");
 let current = 0;
+// Navegadores sin unidades de contenedor (iOS 15 o anterior): el tamaño de letra se calcula aquí.
+if (!window.CSS?.supports?.("width", "1cqw")) {
+  const stage = document.querySelector(".stage");
+  const medir = () => stage.style.setProperty("--cq", stage.clientWidth / 100 + "px");
+  medir();
+  new ResizeObserver(medir).observe(stage);
+}
 function show(index) {
   slides[current].hidden = readings[current].hidden = true;
   current = Math.max(0, Math.min(slides.length - 1, index));

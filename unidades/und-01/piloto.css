@@ -130,7 +130,7 @@
 .piloto-material { position: relative; isolation: isolate; overflow: hidden; }
 .piloto-franja {
   position: absolute;
-  inset: 0 0 auto;
+  top:0;right:0;bottom:auto;left:0;
   block-size: 5px;
   overflow: hidden;
   border-radius: 22px 22px 0 0;
@@ -140,7 +140,7 @@
 .piloto-franja::after {
   content: "";
   position: absolute;
-  inset: 0;
+  top:0;right:0;bottom:0;left:0;
   background: linear-gradient(105deg,transparent 34%,#fffaeb 50%,transparent 66%);
   opacity: 0;
 }
