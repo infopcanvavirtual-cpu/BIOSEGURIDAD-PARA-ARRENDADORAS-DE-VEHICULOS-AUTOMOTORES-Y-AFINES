@@ -1,14 +1,11 @@
 "use strict";
 /*
- * Motor del cuestionario (plantilla maestra). Lee la unidad de la carpeta (und-XX), carga su banco
- * de data/banco/und-XX.js, sortea las preguntas y guarda el intento con INFOPProgress.
+ * Motor del cuestionario (plantilla maestra). Lee la unidad de la carpeta (und-XX) y trabaja de dos formas:
  *
- * Sorteo: una pregunta por categoría hasta completar el número de preguntas; si faltan categorías,
- * completa al azar con el resto. Preguntas y opciones se barajan en cada intento.
- * Las respuestas correctas solo se muestran al aprobar o al agotar los intentos.
- *
- * Versión estática: el banco es visible en el navegador. En la fase 3 el sorteo y la calificación
- * pasan al servidor y este archivo solo mostrará lo que el servidor envíe.
+ * - Desde Moodle (con sesión LTI): el servidor elige las preguntas, cuenta los intentos y califica.
+ *   Aquí solo llegan enunciados y opciones; las respuestas correctas llegan al aprobar o al agotar los intentos.
+ * - Fuera de Moodle (GitHub Pages, Live Server): modo de práctica con data/banco/und-XX.js, que es público.
+ *   Su resultado queda en el navegador y no cuenta para la nota.
  */
 (() => {
   const curso = window.INFOP_CURSO;
@@ -22,8 +19,8 @@
   let banco, preguntas = [], respuestas = [], actual = 0, attemptId;
   // Con sesión de Moodle (LTI), el servidor es quien cuenta intentos y califica.
   const lti = window.INFOPLti?.activa?.() ? window.INFOPLti : null;
-  let servidor = null; // avance de esta unidad según el servidor: { usados, restantes, mejor }
-  const PENDIENTES = "infop.intentos-sin-enviar";
+  let bankVersion = 1, enviando = false;
+  const BORRADOR = "infop.borrador.";      // respuestas marcadas de un intento abierto, por si se cierra la página
 
   // ---------- Textos de la página ----------
   function textos() {
@@ -35,7 +32,9 @@
     $("titulo-unidad").textContent = unidad.titulo;
     $("regla").textContent = `Nota mínima de aprobación: ${pct}% (${reglas.aprobarUnidad} de ${N} aciertos). Tienes ${reglas.intentos} intentos y se conserva el mejor resultado.`;
     $("descripcion").textContent = `Esta evaluación tiene ${N} preguntas de selección única. Cada respuesta correcta vale ${fmt(100 / N)} puntos, para un total de 100 puntos. Puedes regresar a preguntas anteriores antes de finalizar.`;
-    $("nota-aporte").textContent = `Este cuestionario aporta 1/${curso.unidades.length} de la nota del curso. Cuenta tu mejor intento. El resultado queda guardado en este navegador mientras se prepara la integración con Moodle.`;
+    $("nota-aporte").textContent = lti
+      ? `Este cuestionario aporta 1/${curso.unidades.length} de la nota del curso. Cuenta tu mejor intento. Si cierras la página antes de finalizar, al volver continúas el mismo intento con las mismas preguntas.`
+      : "Modo de práctica: el resultado queda solo en este navegador y no cuenta para la nota. Para la evaluación oficial, abre el curso desde Moodle.";
     $("progress").setAttribute("aria-valuemax", String(N));
     $("total").textContent = N;
     $("pie").textContent = `INFOP Virtual · Unidad ${unidadId} · Evaluación de la unidad`;
@@ -71,7 +70,11 @@
     }
     const resto = barajar(activas.filter(p => !elegidas.includes(p)));
     while (elegidas.length < N && resto.length) elegidas.push(resto.pop());
-    return barajar(elegidas).map(p => ({ ...p, orden: barajar(p.opciones.map((_, i) => i)) }));
+    // Mismo formato que entrega el servidor: las opciones ya van en el orden en que se muestran.
+    return barajar(elegidas).map(p => {
+      const orden = barajar(p.opciones.map((_, i) => i));
+      return { ...p, opciones: orden.map(i => p.opciones[i]), correcta: orden.indexOf(p.correcta) };
+    });
   }
 
   // ---------- Interfaz ----------
@@ -81,11 +84,11 @@
   }
 
   function intentosRestantes() {
-    const quedan = Math.min(progreso.attemptsLeft(unidadId), servidor?.restantes ?? Infinity);
+    const quedan = progreso.attemptsLeft(unidadId);
     $("attempts-info").textContent = quedan > 0
       ? `Intentos disponibles: ${quedan} de ${reglas.intentos}.`
       : `Ya usaste tus ${reglas.intentos} intentos. Se conserva tu mejor resultado.`;
-    $("start").disabled = quedan <= 0 || !banco;
+    $("start").disabled = quedan <= 0 || !(lti || banco);
     $("retry").disabled = quedan <= 0;
     $("retry").classList.toggle("hidden", quedan <= 0);
     return quedan;
@@ -102,55 +105,121 @@
     $("question").textContent = p.enunciado;
     $("context").classList.toggle("hidden", !p.contexto);
     $("context").textContent = p.contexto || "";
-    $("choices").replaceChildren(...p.orden.map((original, posicion) => {
+    $("choices").replaceChildren(...p.opciones.map((opcion, posicion) => {
       const b = document.createElement("button");
       b.type = "button";
-      const elegida = respuestas[actual] === original;
+      const elegida = respuestas[actual] === posicion;
       b.className = "choice" + (elegida ? " selected" : "");
       b.setAttribute("aria-pressed", String(elegida));
       const letra = document.createElement("span");
       letra.className = "letter";
       letra.textContent = "ABCDEF"[posicion];
       const t = document.createElement("span");
-      t.textContent = p.opciones[original];
+      t.textContent = opcion;
       b.append(letra, t);
-      b.addEventListener("click", () => { respuestas[actual] = original; $("pending").textContent = ""; dibujar(); });
+      b.addEventListener("click", () => { respuestas[actual] = posicion; guardarBorrador(); $("pending").textContent = ""; dibujar(); });
       return b;
     }));
     $("prev").disabled = actual === 0;
     $("next").textContent = actual === N - 1 ? "Finalizar evaluación" : "Siguiente →";
   }
 
-  function iniciar() {
-    if (intentosRestantes() <= 0) return;
-    attemptId = crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, "0")).join("");
-    preguntas = sortear();
-    respuestas = Array(preguntas.length).fill(null);
-    actual = 0;
+  async function iniciar() {
+    if (enviando || intentosRestantes() <= 0) return;
+    let previas = null;
+    $("load-error").hidden = true;
+    if (lti) {
+      ocupado(true);
+      try {
+        const e = await lti.api("/evaluaciones/" + unidadId, { method: "POST", body: "{}" });
+        attemptId = e.attemptId; preguntas = e.preguntas; bankVersion = e.bankVersion;
+        if (e.retomado) previas = leerBorrador();
+      } catch (e) {
+        $("load-error").textContent = mensajeDe(e, "No se pudo abrir la evaluación. Revisa tu conexión e inténtalo de nuevo.");
+        $("load-error").hidden = false;
+        return;
+      } finally { ocupado(false); }
+    } else {
+      attemptId = crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, "0")).join("");
+      preguntas = sortear();
+      bankVersion = banco.version;
+    }
+    respuestas = previas ?? Array(preguntas.length).fill(null);
+    actual = Math.max(0, respuestas.indexOf(null));
+    $("pending").textContent = "";
     dibujar();
     mostrar("quiz");
   }
 
-  function finalizar() {
+  function ocupado(si) {
+    enviando = si;
+    for (const id of ["start", "retry", "next", "prev"]) $(id).disabled = si;
+    if (!si) { intentosRestantes(); $("prev").disabled = actual === 0; }
+  }
+
+  // ---------- Borrador de un intento abierto (solo con sesión de Moodle) ----------
+  function guardarBorrador() {
+    if (!lti) return;
+    try { localStorage.setItem(BORRADOR + attemptId, JSON.stringify(respuestas)); } catch { /* sin almacenamiento */ }
+  }
+  function leerBorrador() {
+    try {
+      const r = JSON.parse(localStorage.getItem(BORRADOR + attemptId));
+      const sirve = Array.isArray(r) && r.length === preguntas.length &&
+        r.every((v, i) => v === null || (Number.isInteger(v) && v >= 0 && v < preguntas[i].opciones.length));
+      return sirve ? r : null;
+    } catch { return null; }
+  }
+  function borrarBorrador() {
+    try { localStorage.removeItem(BORRADOR + attemptId); } catch { /* sin almacenamiento */ }
+  }
+
+  const mensajeDe = (e, sinRed) => e.estado === 401
+    ? "Tu sesión de Moodle venció. Vuelve a abrir el curso desde Moodle; tu intento sigue abierto."
+    : [400, 403, 409].includes(e.estado) ? e.message : sinRed;
+
+  async function finalizar() {
+    if (enviando) return;
     const pendientes = respuestas.filter(v => v === null).length;
     if (pendientes) { $("pending").textContent = `Debes responder las ${pendientes} pregunta(s) pendiente(s) antes de finalizar.`; return; }
-    const aciertos = preguntas.reduce((n, p, i) => n + (respuestas[i] === p.correcta ? 1 : 0), 0);
-    const responses = preguntas.map((p, i) => ({ questionId: p.id, choice: respuestas[i] }));
-    progreso.saveQuiz(attemptId, responses, aciertos, { bankVersion: banco.version });
-    if (lti) enviarAlServidor({ attemptId, unitId: unidadId, bankVersion: banco.version, responses });
 
-    const aprobado = aciertos >= reglas.aprobarUnidad;
+    let r;
+    if (lti) {
+      ocupado(true);
+      $("pending").textContent = "Enviando tus respuestas…";
+      try {
+        r = await lti.api("/intentos", { method: "POST", body: JSON.stringify({ attemptId, responses: respuestas }) });
+      } catch (e) {
+        $("pending").textContent = mensajeDe(e, "No se pudo conectar con la plataforma. Tus respuestas siguen aquí: pulsa «Finalizar evaluación» otra vez.");
+        return;
+      } finally { ocupado(false); }
+      $("pending").textContent = "";
+      borrarBorrador();
+    } else {
+      const aciertos = preguntas.reduce((n, p, i) => n + (respuestas[i] === p.correcta ? 1 : 0), 0);
+      const aprobado = aciertos >= reglas.aprobarUnidad;
+      const ver = aprobado || progreso.attemptsLeft(unidadId) <= 1;
+      r = { aciertos, aprobado, revision: preguntas.map((p, i) => ({
+        bien: respuestas[i] === p.correcta, elegida: respuestas[i], ...(ver && { correcta: p.correcta, explicacion: p.explicacion || "" }),
+      })) };
+    }
+    progreso.saveQuiz(attemptId, preguntas.map((p, i) => ({ questionId: p.id, choice: respuestas[i] })), r.aciertos, { bankVersion, unidades: r.unidades });
+    avisoNota(r);
+    mostrarResultado(r);
+  }
+
+  function mostrarResultado({ aciertos, aprobado, revision }) {
     const quedan = intentosRestantes();
-    const mostrarCorrectas = aprobado || quedan <= 0;
     $("score").textContent = `${fmt(aciertos * 100 / N)} / 100 puntos`;
     $("hits").textContent = aciertos;
     $("misses").textContent = N - aciertos;
     $("summary").textContent = aprobado
       ? `Aprobada (mínimo ${Math.round(reglas.aprobarUnidad * 100 / N)}%). Puedes avanzar a la siguiente unidad si existe.`
       : `No aprobada. Necesitas ${reglas.aprobarUnidad} de ${N} aciertos.` + (quedan > 0 ? " Repasa el material antes de tu siguiente intento." : "");
-    $("review-note").textContent = mostrarCorrectas ? "" : "Las respuestas correctas se mostrarán cuando apruebes o al terminar tus intentos.";
+    $("review-note").textContent = revision.some(x => x.correcta !== undefined) ? "" : "Las respuestas correctas se mostrarán cuando apruebes o al terminar tus intentos.";
 
     $("review").replaceChildren(...preguntas.map((p, i) => {
+      const x = revision[i];
       const caja = document.createElement("div");
       caja.className = "review";
       const titulo = document.createElement("strong");
@@ -158,16 +227,15 @@
       const enunciado = document.createElement("p");
       enunciado.textContent = p.enunciado;
       const mia = document.createElement("p");
-      const bien = respuestas[i] === p.correcta;
-      mia.className = bien ? "good" : "bad";
-      mia.textContent = `Tu respuesta: ${p.opciones[respuestas[i]]} · ${bien ? "Correcta" : "Incorrecta"}`;
+      mia.className = x.bien ? "good" : "bad";
+      mia.textContent = `Tu respuesta: ${p.opciones[x.elegida]} · ${x.bien ? "Correcta" : "Incorrecta"}`;
       caja.append(titulo, enunciado, mia);
-      if (mostrarCorrectas) {
+      if (x.correcta !== undefined) {
         const correcta = document.createElement("p");
-        correcta.textContent = "Respuesta adecuada: " + p.opciones[p.correcta];
+        correcta.textContent = "Respuesta adecuada: " + p.opciones[x.correcta];
         const porque = document.createElement("p");
         porque.className = "muted";
-        porque.textContent = p.explicacion || "";
+        porque.textContent = x.explicacion;
         caja.append(correcta, porque);
       }
       return caja;
@@ -175,57 +243,16 @@
     mostrar("result");
   }
 
-  // ---------- Servidor (solo con sesión de Moodle) ----------
-  function avisoEnvio(texto, tipo = "") {
+  function avisoNota(r) {
     const el = $("envio");
-    el.textContent = texto;
-    el.classList.toggle("hidden", !texto);
-    el.classList.toggle("warning", tipo === "error");
-  }
-
-  function leerPendientes() {
-    try { return JSON.parse(sessionStorage.getItem(PENDIENTES) || "[]"); } catch { return []; }
-  }
-  function guardarPendientes(lista) {
-    try { sessionStorage.setItem(PENDIENTES, JSON.stringify(lista)); } catch { /* sin almacenamiento */ }
-  }
-
-  async function enviarAlServidor(intento) {
-    avisoEnvio("Registrando tu intento en la plataforma…");
-    try {
-      const r = await lti.api("/intentos", { method: "POST", body: JSON.stringify(intento) });
-      guardarPendientes(leerPendientes().filter(x => x.attemptId !== intento.attemptId));
-      servidor = { usados: null, restantes: r.restantes, mejor: null };
-      intentosRestantes();
-      const nota = fmt(r.nota);
-      const aporte = `Cada unidad aporta hasta ${fmt(100 / curso.unidades.length)} puntos.`;
-      avisoEnvio(
-        r.envio === "enviado" ? `Intento registrado. Tu nota del curso en Moodle va en ${nota} de 100 puntos. ${aporte}` :
-        r.envio === "pendiente" ? `Intento registrado. Tu nota del curso (${nota} de 100 puntos) se enviará a Moodle en unos minutos. ${aporte}` :
-        `Intento registrado (nota del curso: ${nota} / 100). Esta actividad de Moodle no recibe calificaciones; avisa a tu instructor.`);
-    } catch (e) {
-      if (e.estado === 409 || e.estado === 403 || e.estado === 400) {
-        guardarPendientes(leerPendientes().filter(x => x.attemptId !== intento.attemptId));
-        avisoEnvio(`La plataforma no aceptó este intento: ${e.message}`, "error");
-      } else {
-        guardarPendientes([...leerPendientes().filter(x => x.attemptId !== intento.attemptId), intento]);
-        avisoEnvio(e.estado === 401
-          ? "Tu sesión de Moodle venció. Vuelve a abrir el curso desde Moodle para registrar este intento."
-          : "No se pudo conectar con la plataforma. Tu intento quedó guardado y se enviará al volver a esta página.", "error");
-      }
-    }
-  }
-
-  async function sincronizar() {
+    el.classList.toggle("hidden", !lti);
     if (!lti) return;
-    for (const intento of leerPendientes()) await enviarAlServidor(intento);
-    try {
-      const s = await lti.api("/sesion");
-      servidor = s.unidades?.[unidadId] ?? null;
-      intentosRestantes();
-    } catch (e) {
-      $("attempts-info").textContent += e.estado === 401 ? " (Sesión de Moodle vencida: vuelve a abrir el curso desde Moodle.)" : "";
-    }
+    const nota = fmt(r.nota);
+    const aporte = `Cada unidad aporta hasta ${fmt(100 / curso.unidades.length)} puntos.`;
+    el.textContent =
+      r.envio === "enviado" ? `Intento registrado. Tu nota del curso en Moodle va en ${nota} de 100 puntos. ${aporte}` :
+      r.envio === "pendiente" ? `Intento registrado. Tu nota del curso (${nota} de 100 puntos) se enviará a Moodle en unos minutos. ${aporte}` :
+      `Intento registrado (nota del curso: ${nota} / 100). Esta actividad de Moodle no recibe calificaciones; avisa a tu instructor.`;
   }
 
   // ---------- Arranque ----------
@@ -245,6 +272,10 @@
     else { actual++; dibujar(); }
   });
   window.addEventListener("pageshow", intentosRestantes);
+  window.addEventListener("infop:progreso", intentosRestantes);
+
+  // Con sesión de Moodle el navegador nunca pide el banco: las preguntas llegan del servidor al comenzar.
+  if (lti) return;
 
   const script = document.createElement("script");
   script.src = `../../data/banco/und-${unidadId}.js`;
@@ -256,8 +287,10 @@
       return;
     }
     intentosRestantes();
-    sincronizar();
   };
-  script.onerror = () => { $("load-error").hidden = false; };
+  script.onerror = () => {
+    $("load-error").textContent = "No se pudieron cargar las preguntas. Si estás matriculado, abre el curso desde Moodle.";
+    $("load-error").hidden = false;
+  };
   document.body.append(script);
 })();

@@ -1,8 +1,8 @@
 /*
- * Banco de preguntas de la Unidad 02. Versión estática: las respuestas correctas son visibles
- * en el navegador. En la fase 3 este banco pasa al servidor (ver docs/04-evaluacion.md).
+ * Banco de PRÁCTICA de la Unidad 02. Este archivo es público, con sus respuestas: no usar para notas.
+ * Lo usa la demostración (GitHub Pages) y el servidor cuando no tiene banco oficial.
+ * El banco oficial va en una carpeta privada del servidor: ver docs/13-banco-seguro.md.
  * "criterio" enlaza cada pregunta con un criterio de evaluación de data/curso.js (null = sin asignar).
- * Al cambiar una pregunta ya usada, subir "version".
  */
 window.INFOP_BANCOS = window.INFOP_BANCOS || {};
 window.INFOP_BANCOS["02"] = {

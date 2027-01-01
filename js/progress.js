@@ -42,8 +42,23 @@
     }
     return result;
   }
-  function passed(unit) { return pendingAttempts().some(a => a.unitId === unit && a.correctCount >= PASS); }
-  function attemptsUsed(unit) { return pendingAttempts().filter(a => a.unitId === unit).length; }
+  // Avance según el servidor (solo con sesión de Moodle). Manda sobre lo guardado en el navegador:
+  // así la persona puede seguir en otro teléfono, o repetir el curso en otra promoción.
+  const serverKey = prefix + "servidor";
+  function server(unit) {
+    try { const u = JSON.parse(read(serverKey) || "{}")[unit]; return Number.isInteger(u?.usados) ? u : null; }
+    catch { return null; }
+  }
+  function setServer(unidades) {
+    if (!usuario || !unidades) return;
+    write(serverKey, JSON.stringify(unidades));
+    renderizar();
+  }
+  function passed(unit) {
+    const s = server(unit);
+    return s ? (s.mejor ?? -1) >= PASS : pendingAttempts().some(a => a.unitId === unit && a.correctCount >= PASS);
+  }
+  function attemptsUsed(unit) { return server(unit)?.usados ?? pendingAttempts().filter(a => a.unitId === unit).length; }
   function attemptsLeft(unit = current) { return Math.max(0, MAX_ATTEMPTS - attemptsUsed(unit)); }
   function unlocked(unit) { return units.includes(unit) && units.slice(0,units.indexOf(unit)).every(passed); }
   function done(activity, unit = current) {
@@ -70,13 +85,14 @@
   function saveQuiz(attemptId, responses, correctCount, meta = {}) {
     if (!current || !unlocked(current) || responses.length !== QUESTIONS || !Number.isInteger(correctCount) || correctCount < 0 || correctCount > QUESTIONS) return;
     const key = attemptsPrefix + attemptId;
-    if (!read(key) && attemptsLeft(current) <= 0) { renderizar(); return; }
+    if (!read(key) && !meta.unidades && attemptsLeft(current) <= 0) { renderizar(); return; }
     if (!read(key)) {
       const record = {schemaVersion:1, courseId:curso.id || "infop-bioseguridad", unitId:current,
         assessmentId:(curso.id || "bio") + "-u" + current, bankVersion:meta.bankVersion ?? 1, attemptId, finishedAt:new Date().toISOString(),
         responses:responses.map((r,i) => typeof r === "object" ? {questionId:r.questionId, choice:r.choice} : {questionId:"u" + current + "-q" + (i+1), choice:r}),
-        correctCount, questionCount:responses.length, syncStatus:"local"};
+        correctCount, questionCount:responses.length, syncStatus:meta.unidades ? "servidor" : "local"};
       write(key, JSON.stringify(record));
+      if (usuario && meta.unidades) write(serverKey, JSON.stringify(meta.unidades)); // avance que devolvió el servidor
       window.dispatchEvent(new CustomEvent("infop:quiz-attempt", {detail:record}));
     }
     if (correctCount >= PASS) complete("evaluacion");
@@ -88,6 +104,10 @@
     const bestByUnit = new Map();
     for (const attempt of attempts) {
       bestByUnit.set(attempt.unitId, Math.max(bestByUnit.get(attempt.unitId) || 0, attempt.correctCount));
+    }
+    for (const unit of units) {
+      const s = server(unit);
+      if (s) Number.isInteger(s.mejor) ? bestByUnit.set(unit, s.mejor) : bestByUnit.delete(unit);
     }
     const best = unit => bestByUnit.get(unit) || 0;
     const finished = (activity,unit) => done(activity,unit);
@@ -135,8 +155,9 @@
     window.dispatchEvent(new CustomEvent("infop:progreso"));
     if(grade) grade.textContent=fmt.format(units.reduce((s,u)=>s+best(u),0)*100/TOTAL_POINTS)+" / 100 puntos";
   }
-  window.INFOPProgress={prefix,units,activities,current,done,complete,renderizar,saveQuiz,pendingAttempts,passed,unlocked,attemptsUsed,attemptsLeft,PASS,MAX_ATTEMPTS};
+  window.INFOPProgress={prefix,units,activities,current,done,complete,renderizar,saveQuiz,pendingAttempts,passed,unlocked,setServer,attemptsUsed,attemptsLeft,PASS,MAX_ATTEMPTS};
   window.addEventListener("storage",renderizar);
   window.addEventListener("pageshow",renderizar);
   document.addEventListener("DOMContentLoaded",renderizar);
+  if (usuario) window.INFOPLti.api("/sesion").then(s => setServer(s.unidades)).catch(() => { /* sin conexión: se usa lo guardado */ });
 })();

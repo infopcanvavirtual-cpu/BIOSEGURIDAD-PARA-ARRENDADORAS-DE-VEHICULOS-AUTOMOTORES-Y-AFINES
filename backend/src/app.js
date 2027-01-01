@@ -3,11 +3,11 @@ import express from 'express';
 import { obtenerPool } from './db.js';
 import { rutasLti } from './lti/rutas.js';
 import { requiereSesion } from './sesion.js';
-import { registrarIntento, progresoDe, ErrorIntento } from './intentos.js';
+import { abrirIntento, registrarIntento, progresoDe, ErrorIntento } from './intentos.js';
 import { config } from './config.js';
 
-// Carpetas del curso que se publican. Nada más del repositorio (backend, docs, .env) se sirve.
-const PUBLICO = ['index.html', 'css', 'js', 'data', 'unidades', 'assets'];
+// Lo único del repositorio que se publica. De data/ solo sale curso.js: data/banco trae las respuestas.
+const PUBLICO = ['index.html', 'css', 'js', 'data/curso.js', 'unidades', 'assets'];
 
 export function crearApp({ pool = obtenerPool(), contenido, fetchImpl = fetch, raizCurso = config.raizCurso } = {}) {
   raizCurso = path.resolve(raizCurso);
@@ -36,10 +36,13 @@ export function crearApp({ pool = obtenerPool(), contenido, fetchImpl = fetch, r
         res.json({ nombre: req.sesion.nombre, rol: req.sesion.rol, notaEnMoodle: req.sesion.nota, ...(await progresoDe(pool, contenido, req.sesion.m)) });
       } catch (e) { next(e); }
     });
-    api.post('/intentos', async (req, res, next) => {
-      try { res.json(await registrarIntento(pool, contenido, req.sesion, req.body, { fetchImpl })); }
+    const responder = fn => async (req, res, next) => {
+      try { res.set('Cache-Control', 'no-store').json(await fn(req)); }
       catch (e) { e instanceof ErrorIntento ? res.status(e.estado).json({ error: e.message }) : next(e); }
-    });
+    };
+    // Abre un intento (o retoma el que quedó abierto) y entrega las preguntas sin las respuestas.
+    api.post('/evaluaciones/:unidad', responder(req => abrirIntento(pool, contenido, req.sesion, req.params.unidad)));
+    api.post('/intentos', responder(req => registrarIntento(pool, contenido, req.sesion, req.body, { fetchImpl })));
     app.use('/api', api);
 
     // El curso: mismas páginas que en GitHub Pages.

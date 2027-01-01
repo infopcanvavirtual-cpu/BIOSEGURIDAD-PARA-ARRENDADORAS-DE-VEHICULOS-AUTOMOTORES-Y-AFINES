@@ -8,7 +8,8 @@ Con la plantilla maestra, un curso nuevo se arma copiando el repositorio de Bios
 | Archivo | Qué contiene | ¿Se cambia? |
 | --- | --- | --- |
 | `data/curso.js` | Título, horas, unidades, objetivos, criterios, glosario, reglas de evaluación | **Sí** |
-| `data/banco/und-XX.js` | Preguntas de cada unidad | **Sí**, uno por unidad |
+| `data/banco/und-XX.js` | Preguntas **de práctica** (públicas) de cada unidad | **Sí**, uno por unidad |
+| `backend/banco-privado/und-XX.json` | Preguntas **oficiales**. No se suben al repositorio: ver [13 · Banco seguro](13-banco-seguro.md) | **Sí**, uno por unidad |
 | `unidades/und-XX/presentacion.html`, `material.html`, `juego.html` | Recursos de cada unidad | **Sí** (contenido propio de cada tema) |
 | `unidades/und-XX/index.html`, `evaluacion.html` | Páginas que se dibujan solas desde los datos | No: se copian tal cual |
 | `index.html`, `css/`, `js/` | Plantilla maestra | No |
@@ -24,7 +25,8 @@ Con la plantilla maestra, un curso nuevo se arma copiando el repositorio de Bios
    - `criterios`: copiar los criterios de evaluación de la curricular, cada uno con su `id` (`u01-c1`, …).
 3. **Crear una carpeta por unidad**: `unidades/und-01/`, `unidades/und-02/`, … Copiar en cada una
    `index.html` y `evaluacion.html` de cualquier unidad de Bioseguridad, sin cambios.
-4. **Crear el banco de cada unidad**: `data/banco/und-01.js`, … Cada pregunta lleva:
+4. **Crear los bancos de cada unidad**: el de práctica en `data/banco/und-01.js`, … y el oficial, con preguntas
+   distintas, en la carpeta privada del servidor. Cada pregunta lleva:
    - `id` único (`u01-p01`), `categoria`, `criterio` (id del criterio que mide), `enunciado`,
      `opciones` (3 o 4), `correcta` (posición desde 0) y `explicacion`.
    - Al menos 10 preguntas activas; lo recomendado son 30 (3 por categoría) para que los intentos varíen.

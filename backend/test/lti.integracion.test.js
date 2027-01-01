@@ -7,6 +7,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -18,9 +19,22 @@ const omitir = !BD && 'Define TEST_DB_NOMBRE para ejecutar la prueba de integrac
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const raiz = path.resolve(aqui, '..', '..');
 
-let moodle, herramienta, pool, urlMoodle, urlHerramienta, contenido;
+let banco, moodle, herramienta, pool, urlMoodle, urlHerramienta, contenido;
 const recibidas = [];
 const C = 'https://purl.imsglobal.org/spec/lti/claim/';
+
+// Banco "oficial" inventado: 24 preguntas por unidad en una carpeta aparte, como en producción.
+async function bancoPrueba() {
+  const carpeta = await fs.mkdtemp(path.join(os.tmpdir(), 'banco-'));
+  for (const u of ['01', '02', '03']) {
+    const preguntas = Array.from({ length: 24 }, (_, i) => ({
+      id: `t${u}-${i + 1}`, categoria: `Cat ${i % 8}`, criterio: null, enunciado: `Pregunta ${i + 1}`,
+      opciones: ['A', 'B', 'C', 'D'].map(l => `${l}${i}`), correcta: i % 4, explicacion: `SECRETO-${u}-${i}`,
+    }));
+    await fs.writeFile(path.join(carpeta, `und-${u}.json`), JSON.stringify({ unidad: u, version: 5, preguntas }));
+  }
+  return carpeta;
+}
 
 async function escuchar(app) {
   return new Promise(r => { const s = app.listen(0, '127.0.0.1', () => r(s)); });
@@ -61,7 +75,7 @@ before(async () => {
   });
   moodle = await escuchar(m);
   urlMoodle = `http://127.0.0.1:${moodle.address().port}`;
-  m.locals.firmar = async (nonce, extra = {}) => new SignJWT({
+  m.locals.firmar = async (nonce, extra = {}, sub = '1001') => new SignJWT({
     nonce, name: 'Ana López', given_name: 'Ana', email: 'ana@example.com',
     [C + 'deployment_id']: '7', [C + 'version']: '1.3.0', [C + 'message_type']: 'LtiResourceLinkRequest',
     [C + 'context']: { id: '42', title: 'Bioseguridad · Promoción 1' },
@@ -72,7 +86,7 @@ before(async () => {
     },
     ...extra,
   }).setProtectedHeader({ alg: 'RS256', kid: 'moodle-1' }).setIssuer(urlMoodle).setAudience('cliente-123')
-    .setSubject('1001').setIssuedAt().setExpirationTime('5m').sign(privateKey);
+    .setSubject(sub).setIssuedAt().setExpirationTime('5m').sign(privateKey);
   moodle.firmar = m.locals.firmar;
 
   // --- BD de pruebas ---
@@ -92,7 +106,8 @@ before(async () => {
   const { leerContenido, sincronizarContenido } = await import('../src/contenido.js');
   const { crearApp } = await import('../src/app.js');
   pool = obtenerPool();
-  contenido = await sincronizarContenido(pool, await leerContenido(raiz));
+  banco = await bancoPrueba();
+  contenido = await sincronizarContenido(pool, await leerContenido(raiz, banco));
   herramienta = await escuchar(crearApp({ pool, contenido, raizCurso: raiz }));
   urlHerramienta = `http://127.0.0.1:${herramienta.address().port}`;
 });
@@ -104,8 +119,20 @@ after(async () => {
   await cerrarPool();
 });
 
-const respuestasDe = (unidad, correctas) => [...contenido.unidades.get(unidad).banco.preguntas.values()].slice(0, 10)
-  .map((p, i) => ({ questionId: p.id, choice: i < correctas ? p.correcta : (p.correcta + 1) % p.opciones.length }));
+// Abre un intento y prepara respuestas con la cantidad de aciertos pedida (buscando el texto correcto en el banco).
+async function abrir(token, unidad) {
+  const r = await api(token, `/evaluaciones/${unidad}`, {});
+  return { estado: r.status, ...(await r.json()) };
+}
+const responder = (ev, correctas) => ({
+  attemptId: ev.attemptId,
+  responses: ev.preguntas.map((q, i) => {
+    const p = contenido.unidades.get(ev.unitId).banco.preguntas.get(q.id);
+    const bien = q.opciones.indexOf(p.opciones[p.correcta]);
+    return i < correctas ? bien : (bien + 1) % q.opciones.length;
+  }),
+});
+const ids = ev => ev.preguntas.map(p => p.id);
 
 async function lanzar() {
   const login = await fetch(`${urlHerramienta}/lti/login?` + new URLSearchParams({
@@ -165,12 +192,29 @@ test('flujo completo: registro, lanzamiento, intentos y nota en Moodle', { skip:
   assert.equal(s.unidades['01'].restantes, 2);
 
   // Unidad 02 bloqueada
-  let r = await api(token, '/intentos', { attemptId: crypto.randomUUID(), unitId: '02', responses: respuestasDe('02', 10) });
-  assert.equal(r.status, 403);
+  assert.equal((await abrir(token, '02')).estado, 403);
+
+  // Se abre el intento 1. Lo que llega al navegador no permite saber cuál es la correcta.
+  const ev1 = await abrir(token, '01');
+  assert.equal(ev1.estado, 200, JSON.stringify(ev1));
+  assert.equal(new Set(ids(ev1)).size, 10);
+  for (const q of ev1.preguntas) assert.deepEqual(Object.keys(q).sort(), ['categoria', 'enunciado', 'id', 'opciones']);
+  assert.doesNotMatch(JSON.stringify(ev1), /SECRETO|correcta|explicacion/);
+
+  // Cerrar y volver: mismo intento, mismas preguntas y mismo orden de opciones. No gasta otro intento.
+  const otra = await abrir(token, '01');
+  assert.equal(otra.retomado, true);
+  assert.deepEqual([otra.attemptId, otra.preguntas], [ev1.attemptId, ev1.preguntas]);
+  s = await (await api(token, '/sesion')).json();
+  assert.equal(s.unidades['01'].restantes, 2);
+
+  // Envíos inválidos: no cierran el intento
+  assert.equal((await api(token, '/intentos', { attemptId: ev1.attemptId, responses: [0, 1] })).status, 400);
+  assert.equal((await api(token, '/intentos', { attemptId: ev1.attemptId, responses: Array(10).fill(9) })).status, 400);
+  assert.equal((await api(token, '/intentos', { attemptId: crypto.randomUUID(), responses: Array(10).fill(0) })).status, 409);
 
   // Intento 1 de la unidad 01: 7/10, no aprueba; el servidor ignora lo que diga el navegador sobre aciertos
-  const id1 = crypto.randomUUID();
-  r = await api(token, '/intentos', { attemptId: id1, unitId: '01', correctCount: 10, responses: respuestasDe('01', 7) });
+  let r = await api(token, '/intentos', { ...responder(ev1, 7), correctCount: 10 });
   let cuerpo = await r.json();
   assert.equal(r.status, 200, JSON.stringify(cuerpo));
   assert.deepEqual([cuerpo.aciertos, cuerpo.aprobado, cuerpo.restantes, cuerpo.envio], [7, false, 1, 'enviado']);
@@ -178,33 +222,62 @@ test('flujo completo: registro, lanzamiento, intentos y nota en Moodle', { skip:
   assert.equal(recibidas.at(-1).scoreGiven, 23.33);
   assert.equal(recibidas.at(-1).userId, '1001');
   assert.equal(recibidas.at(-1).activityProgress, 'InProgress');
+  // Con un intento disponible, no se revelan las respuestas correctas.
+  assert.doesNotMatch(JSON.stringify(cuerpo), /SECRETO|"correcta"/);
+  assert.equal(cuerpo.revision.filter(x => x.bien).length, 7);
 
-  // Reenvío del mismo intento: no cuenta dos veces
-  r = await api(token, '/intentos', { attemptId: id1, unitId: '01', responses: respuestasDe('01', 7) });
-  assert.equal((await r.json()).restantes, 1);
-
-  // Intento 2: 9/10, aprueba; se conserva el mejor
-  r = await api(token, '/intentos', { attemptId: crypto.randomUUID(), unitId: '01', responses: respuestasDe('01', 9) });
+  // Reenvío del mismo intento: no cuenta dos veces ni cambia el resultado
+  r = await api(token, '/intentos', responder(ev1, 10));
   cuerpo = await r.json();
+  assert.deepEqual([cuerpo.aciertos, cuerpo.restantes], [7, 1]);
+
+  // Intento 2: ninguna pregunta repetida. 9/10, aprueba; se conserva el mejor y ya se ve la explicación
+  const ev2 = await abrir(token, '01');
+  assert.notEqual(ev2.attemptId, ev1.attemptId);
+  assert.deepEqual(ids(ev2).filter(id => ids(ev1).includes(id)), []);
+  cuerpo = await (await api(token, '/intentos', responder(ev2, 9))).json();
   assert.deepEqual([cuerpo.aciertos, cuerpo.aprobado, cuerpo.restantes, cuerpo.nota], [9, true, 0, 30]);
+  assert.match(cuerpo.revision[0].explicacion, /SECRETO/);
 
   // Intento 3: rechazado
-  r = await api(token, '/intentos', { attemptId: crypto.randomUUID(), unitId: '01', responses: respuestasDe('01', 10) });
-  assert.equal(r.status, 409);
+  assert.equal((await abrir(token, '01')).estado, 409);
 
-  // Unidad 02 ya disponible
-  r = await api(token, '/intentos', { attemptId: crypto.randomUUID(), unitId: '02', responses: respuestasDe('02', 8) });
-  assert.equal((await r.json()).nota, 56.67);
-
-  // Respuestas inválidas
-  const malas = respuestasDe('03', 0); malas[1] = malas[0];
-  assert.equal((await api(token, '/intentos', { attemptId: crypto.randomUUID(), unitId: '02', responses: malas })).status, 400);
+  // Unidad 02 ya disponible. Dos pestañas a la vez reciben el mismo intento.
+  const [p1, p2] = await Promise.all([abrir(token, '02'), abrir(token, '02')]);
+  assert.equal(p1.attemptId, p2.attemptId);
+  // Dos envíos simultáneos cuentan una sola vez.
+  const dobles = await Promise.all([1, 2].map(async () => (await api(token, '/intentos', responder(p1, 8))).json()));
+  assert.deepEqual(dobles.map(d => d.nota), [56.67, 56.67]);
 
   s = await (await api(token, '/sesion')).json();
   assert.deepEqual([s.unidades['01'].mejor, s.unidades['02'].mejor, s.unidades['03'].mejor], [9, 8, null]);
 
   const [[{ n }]] = await pool.query('SELECT COUNT(*) AS n FROM respuesta');
   assert.equal(Number(n), 30);
+});
+
+test('un intento abierto no se puede enviar desde otra cuenta', { skip: omitir }, async () => {
+  const entrar = async sub => {
+    const { state, nonce } = await lanzar();
+    const l = await postLaunch(state, await moodle.firmar(nonce, {}, sub));
+    return new URLSearchParams(new URL(l.headers.get('location')).hash.slice(1)).get('sesion');
+  };
+  const [luis, eva] = [await entrar('2001'), await entrar('2002')];
+  const ev = await abrir(luis, '01');
+  assert.equal((await api(eva, '/intentos', responder(ev, 10))).status, 409);
+  const suyo = await abrir(eva, '01');
+  assert.notEqual(suyo.attemptId, ev.attemptId);
+});
+
+test('al retirar una pregunta del banco, deja de sortearse y los intentos anteriores se conservan', { skip: omitir }, async () => {
+  const { leerContenido, sincronizarContenido } = await import('../src/contenido.js');
+  const datos = await leerContenido(raiz, banco);
+  datos.bancos['01'].preguntas = datos.bancos['01'].preguntas.slice(0, 20);
+  await sincronizarContenido(pool, datos);
+  const [[{ activas, todas }]] = await pool.query("SELECT SUM(activa) AS activas, COUNT(*) AS todas FROM pregunta WHERE clave LIKE 't01-%'");
+  assert.deepEqual([Number(activas), Number(todas)], [20, 24]);
+  datos.bancos['01'].preguntas = datos.bancos['01'].preguntas.slice(0, 9);
+  await assert.rejects(sincronizarContenido(pool, datos), /al menos 10/);
 });
 
 test('rechaza firmas, nonces y sesiones inválidas', { skip: omitir }, async () => {
@@ -230,7 +303,8 @@ test('sirve el curso y nada más del repositorio', { skip: omitir }, async () =>
   assert.equal((await fetch(`${urlHerramienta}/curso/index.html`)).status, 200);
   assert.equal((await fetch(`${urlHerramienta}/curso/data/curso.js`)).status, 200);
   assert.equal((await fetch(`${urlHerramienta}/curso/unidades/und-01/evaluacion.html`)).status, 200);
-  for (const ruta of ['/curso/backend/.env.example', '/curso/docs/README.md', '/curso/README.md', '/curso/%2e%2e/backend/package.json']) {
+  for (const ruta of ['/curso/data/banco/und-01.js', '/curso/data/%62anco/und-01.js', '/curso/data//banco/und-01.js', '/curso/js/../data/banco/und-01.js', '/curso/js/%2e%2e/data/banco/und-01.js', '/curso/data/BANCO/und-01.js',
+    '/curso/backend/.env.example', '/curso/docs/README.md', '/curso/README.md', '/curso/%2e%2e/backend/package.json']) {
     assert.equal((await fetch(`${urlHerramienta}${ruta}`)).status, 404, ruta);
   }
 });

@@ -30,6 +30,9 @@ export const config = Object.freeze({
   secretoSesion: process.env.SECRETO_SESION ?? '',
   // Carpeta con el curso (index.html, css, js, data, unidades, assets).
   raizCurso: path.resolve(process.env.RAIZ_CURSO ?? path.resolve(aqui, '..', '..')),
+  // Carpeta privada con el banco oficial (und-01.json, und-02.json…). Nunca va en el repositorio público.
+  // Si se deja vacía se usa data/banco, que es público y solo sirve para pruebas.
+  rutaBanco: process.env.RUTA_BANCO ? path.resolve(process.env.RUTA_BANCO) : '',
   // Token de servicio web de Moodle, solo lectura, para leer el grupo (sección) del alumno. Opcional.
   moodleWsToken: process.env.MOODLE_WS_TOKEN ?? '',
   // Plan B: envío de la nota por servicio web, para servidores que bloquean la cabecera Authorization.

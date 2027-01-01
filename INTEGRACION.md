@@ -16,3 +16,6 @@ Aprobación por unidad: 8/10 (80%). La nota final del curso se aprueba con 80% (
 
 ## Revisión 2026-12-01 (fase 1)
 Las preguntas salen de `data/banco/und-XX.js` (versión 2 del banco). Cada respuesta del registro lleva el `questionId` real del banco (por ejemplo `u01-p03`) y `choice` es el índice de la opción en el orden original del banco, aunque en pantalla se mostraran barajadas. `bankVersion` toma la versión del banco. Los intentos de la versión 1 (ids `u01-q1`…) siguen siendo válidos para el avance.
+
+## Revisión 2027-01-01 (banco seguro)
+Con sesión de Moodle, el servidor crea el intento (`POST /api/evaluaciones/:unidad`) y genera el `attemptId`. `POST /api/intentos` recibe `{ attemptId, responses }`, donde `responses` es la lista de posiciones elegidas en el orden mostrado. En los registros locales, `choice` pasa a ser la posición mostrada, no el índice original. El avance del servidor manda sobre el local. Ver `docs/13-banco-seguro.md`.

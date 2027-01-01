@@ -28,6 +28,8 @@ services:
     environment:
       DB_HOST: bd
       DB_PUERTO: 3306
+    volumes:
+      - ./banco-privado:/app/banco:ro   # banco oficial; no está en el repositorio
     ports:
       - "3000:3000"
     depends_on:

@@ -15,8 +15,10 @@ for (let i = 1; ; i++) {
   }
 }
 
-const contenido = await sincronizarContenido(pool, await leerContenido(config.raizCurso));
+const contenido = await sincronizarContenido(pool, await leerContenido(config.raizCurso, config.rutaBanco));
 console.log(`Curso cargado: ${contenido.curso.titulo} · ${contenido.unidades.size} unidades`);
+console.log(contenido.oficial ? 'Banco de preguntas: oficial (carpeta privada)' :
+  'AVISO: banco de preguntas de PRÁCTICA. Sus respuestas son públicas; no usar para notas oficiales. Define RUTA_BANCO (docs/13-banco-seguro.md).');
 if (!config.secretoSesion) console.warn('Aviso: define SECRETO_SESION en .env para que las sesiones sobrevivan a un reinicio.');
 
 const servidor = crearApp({ pool, contenido }).listen(config.puerto, () => {

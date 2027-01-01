@@ -1,11 +1,12 @@
-// Carga el curso y los bancos desde data/ (los mismos archivos que usa el navegador)
-// y los sincroniza con la BD. El backend califica con estos datos, no con lo que envíe el navegador.
+// Carga el curso desde data/curso.js y el banco oficial desde una carpeta privada (RUTA_BANCO),
+// y los sincroniza con la BD. Sin RUTA_BANCO usa el banco de práctica de data/banco, que es público.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
+import { config } from './config.js';
 
-/** Ejecuta data/curso.js y data/banco/*.js en un entorno aislado y devuelve los objetos. */
-export async function leerContenido(raizCurso) {
+/** Lee data/curso.js en un entorno aislado y el banco de cada unidad. `oficial` indica de dónde salió el banco. */
+export async function leerContenido(raizCurso, rutaBanco = '') {
   const contexto = { window: {} };
   vm.createContext(contexto);
   const ejecutar = async (archivo) => {
@@ -15,19 +16,29 @@ export async function leerContenido(raizCurso) {
   await ejecutar(path.join(raizCurso, 'data', 'curso.js'));
   const curso = contexto.window.INFOP_CURSO;
   if (!curso?.unidades?.length) throw new Error('data/curso.js no define INFOP_CURSO con unidades');
+  let bancos = {};
   for (const u of curso.unidades) {
-    await ejecutar(path.join(raizCurso, 'data', 'banco', `und-${u.id}.js`));
+    if (rutaBanco) bancos[u.id] = await leerBancoPrivado(path.join(rutaBanco, `und-${u.id}.json`));
+    else await ejecutar(path.join(raizCurso, 'data', 'banco', `und-${u.id}.js`));
   }
-  const bancos = contexto.window.INFOP_BANCOS ?? {};
+  if (!rutaBanco) bancos = contexto.window.INFOP_BANCOS ?? {};
   // Copia simple para soltar referencias al contexto aislado.
-  return JSON.parse(JSON.stringify({ curso, bancos }));
+  return JSON.parse(JSON.stringify({ curso, bancos, oficial: Boolean(rutaBanco) }));
+}
+
+async function leerBancoPrivado(archivo) {
+  let texto;
+  try { texto = await fs.readFile(archivo, 'utf8'); }
+  catch (e) { throw new Error(`No se pudo leer el banco oficial ${archivo}: ${e.code}`); }
+  try { return JSON.parse(texto); }
+  catch (e) { throw new Error(`El banco oficial ${archivo} no es JSON válido: ${e.message}`); }
 }
 
 /**
  * Guarda curso, unidades, criterios y preguntas en la BD (crea o actualiza).
  * Devuelve el contenido con los ids de la BD para usarlo al calificar.
  */
-export async function sincronizarContenido(pool, { curso, bancos }) {
+export async function sincronizarContenido(pool, { curso, bancos, oficial = false }) {
   const con = await pool.getConnection();
   try {
     await con.beginTransaction();
@@ -54,9 +65,16 @@ export async function sincronizarContenido(pool, { curso, bancos }) {
 
       const banco = bancos[u.id];
       if (!banco?.preguntas?.length) throw new Error(`Falta el banco de la unidad ${u.id}`);
+      const activas = banco.preguntas.filter(p => p.activa !== false).length;
+      const minimo = config.evaluacion.preguntasPorIntento;
+      if (activas < minimo) throw new Error(`El banco de la unidad ${u.id} necesita al menos ${minimo} preguntas activas; tiene ${activas}`);
+      if (oficial && activas < minimo * config.evaluacion.intentos) {
+        console.warn(`Aviso: la unidad ${u.id} tiene ${activas} preguntas; con menos de ${minimo * config.evaluacion.intentos} se repetirán en el segundo intento.`);
+      }
       const preguntas = new Map();
       for (const p of banco.preguntas) {
         validarPregunta(p, u.id);
+        if (preguntas.has(p.id)) throw new Error(`Pregunta repetida en la unidad ${u.id}: ${p.id}`);
         await con.query(
           `INSERT INTO pregunta (unidad_id, criterio_id, clave, categoria, enunciado, contexto, opciones, correcta, explicacion, activa)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -68,10 +86,12 @@ export async function sincronizarContenido(pool, { curso, bancos }) {
         const [[{ id }]] = await con.query('SELECT LAST_INSERT_ID() AS id');
         preguntas.set(p.id, { ...p, dbId: id });
       }
+      // Las que ya no están en el banco se conservan por los intentos anteriores, pero dejan de sortearse.
+      await con.query('UPDATE pregunta SET activa = FALSE WHERE unidad_id = ? AND id NOT IN (?)', [unidadId, [...preguntas.values()].map(p => p.dbId)]);
       unidades.set(u.id, { ...u, dbId: unidadId, banco: { version: banco.version ?? 1, preguntas } });
     }
     await con.commit();
-    return { cursoId, curso, unidades };
+    return { cursoId, curso, unidades, oficial };
   } catch (e) {
     await con.rollback();
     throw e;

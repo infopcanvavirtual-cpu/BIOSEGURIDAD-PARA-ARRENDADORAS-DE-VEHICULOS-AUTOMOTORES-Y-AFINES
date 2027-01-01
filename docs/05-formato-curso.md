@@ -1,7 +1,7 @@
 # 05 · Formato del curso
 
 Cada curso es un archivo de datos que la plantilla maestra lee: [`data/curso.js`](../data/curso.js),
-más un banco por unidad en [`data/banco/`](../data/banco/). El diseño no cambia entre cursos.
+más un banco de práctica por unidad en [`data/banco/`](../data/banco/). El diseño no cambia entre cursos.
 Cada campo sale directo de la curricular (formato DC-RE-002). Paso a paso en el
 [manual del virtualizador](08-manual-virtualizador.md).
 
@@ -14,7 +14,7 @@ también al abrirlo directo desde la carpeta. Lo que va entre llaves es JSON vá
 | --- | --- |
 | Portada (`index.html`) | Título, horas, número de unidades, reglas de evaluación, tarjetas de unidades y progreso |
 | Unidad (`unidades/und-XX/index.html`) | Título, descripción, horas, objetivos de aprendizaje y recursos de la unidad |
-| Evaluación (`unidades/und-XX/evaluacion.html`) | Reglas de evaluación y el banco `data/banco/und-XX.js` |
+| Evaluación (`unidades/und-XX/evaluacion.html`) | Reglas de evaluación; banco de práctica `data/banco/und-XX.js` y banco oficial privado |
 | Avance y nota (`js/progress.js`) | Número de unidades, recursos y preguntas por intento |
 
 ## Correspondencia con la curricular

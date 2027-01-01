@@ -1,8 +1,10 @@
 // Registro y calificación de intentos en el servidor (docs/04-evaluacion.md).
-// El navegador envía qué eligió; el servidor califica con el banco oficial, aplica 8/10 y 2 intentos,
-// calcula la nota final del curso y la envía a Moodle.
+// El servidor elige las preguntas, guarda cuáles le tocaron a cada persona, califica, aplica 8/10
+// y 2 intentos, calcula la nota final del curso y la envía a Moodle.
+import crypto from 'node:crypto';
 import { config } from './config.js';
 import { notaFinal, intentosRestantes } from './calificacion.js';
+import { ordenOpciones, sortear } from './sorteo.js';
 import { enviarNota } from './lti/ags.js';
 import { enviarNotaPorServicioWeb } from './moodle.js';
 
@@ -30,55 +32,111 @@ export async function progresoDe(pool, contenido, matriculaId) {
   return { unidades, nota: notaFinal(intentos, contenido.unidades.size) };
 }
 
-/** Valida, califica y guarda un intento. Idempotente por attemptId. */
-export async function registrarIntento(pool, contenido, sesion, cuerpo, { fetchImpl = fetch } = {}) {
-  const { attemptId, unitId, responses } = cuerpo ?? {};
-  if (typeof attemptId !== 'string' || !/^[\w-]{16,64}$/.test(attemptId)) throw new ErrorIntento(400, 'attemptId inválido.');
+/** Filas de un intento con la pregunta completa, en el orden en que se muestran. */
+async function preguntasDe(con, attemptId) {
+  const [filas] = await con.query(
+    `SELECT r.orden, r.eleccion, r.es_correcta, p.id, p.clave, p.categoria, p.enunciado, p.contexto, p.opciones, p.correcta, p.explicacion
+       FROM respuesta r JOIN pregunta p ON p.id = r.pregunta_id
+      WHERE r.intento_id = ? ORDER BY r.orden`, [attemptId]);
+  return filas.map(f => {
+    const opciones = typeof f.opciones === 'string' ? JSON.parse(f.opciones) : f.opciones;
+    return { ...f, opciones, posiciones: ordenOpciones(attemptId, f.clave, opciones.length) };
+  });
+}
+
+/**
+ * Abre un intento, o devuelve el que quedó abierto con las mismas preguntas.
+ * La respuesta nunca incluye cuál opción es la correcta.
+ */
+export async function abrirIntento(pool, contenido, sesion, unitId) {
   const unidad = contenido.unidades.get(unitId);
   if (!unidad) throw new ErrorIntento(400, 'Unidad desconocida.');
-  if (!Array.isArray(responses) || responses.length !== N) throw new ErrorIntento(400, `Se esperan ${N} respuestas.`);
-
-  // Repetición del mismo envío (por ejemplo, la red falló): devolver el resultado guardado.
-  const [[previo]] = await pool.query('SELECT matricula_id, aciertos FROM intento WHERE id = ?', [attemptId]);
-  if (previo) {
-    if (previo.matricula_id !== sesion.m) throw new ErrorIntento(409, 'Ese intento pertenece a otra persona.');
-    return resultado(pool, contenido, sesion, unidad, Number(previo.aciertos), attemptId, fetchImpl);
-  }
-
-  // Calificar con el banco oficial.
-  const vistas = new Set();
-  let aciertos = 0;
-  const filas = responses.map((r, orden) => {
-    const p = unidad.banco.preguntas.get(r?.questionId);
-    if (!p || p.activa === false) throw new ErrorIntento(400, `Pregunta desconocida: ${r?.questionId}`);
-    if (vistas.has(p.id)) throw new ErrorIntento(400, `Pregunta repetida: ${p.id}`);
-    vistas.add(p.id);
-    if (!Number.isInteger(r.choice) || r.choice < 0 || r.choice >= p.opciones.length) throw new ErrorIntento(400, `Opción inválida en ${p.id}`);
-    const correcta = r.choice === p.correcta;
-    if (correcta) aciertos++;
-    return [attemptId, p.dbId, orden + 1, r.choice, correcta];
-  });
 
   const con = await pool.getConnection();
   try {
     await con.beginTransaction();
-    // Bloquea la matrícula para que dos envíos simultáneos no superen el límite de intentos.
+    // Bloquea la matrícula para que dos pestañas no abran dos intentos a la vez.
     await con.query('SELECT id FROM matricula WHERE id = ? FOR UPDATE', [sesion.m]);
 
-    const numeros = [...contenido.unidades.keys()];
-    const posicion = numeros.indexOf(unitId);
+    const ids = [...contenido.unidades.keys()];
+    const posicion = ids.indexOf(unitId);
     if (posicion > 0) {
-      const anterior = contenido.unidades.get(numeros[posicion - 1]);
+      const anterior = contenido.unidades.get(ids[posicion - 1]);
       const [[a]] = await con.query('SELECT MAX(aciertos) AS mejor FROM intento WHERE matricula_id = ? AND unidad_id = ?', [sesion.m, anterior.dbId]);
       if ((a?.mejor ?? -1) < config.evaluacion.aprobarUnidad) throw new ErrorIntento(403, 'Primero aprueba la unidad anterior.');
     }
-    const [[{ usados }]] = await con.query('SELECT COUNT(*) AS usados FROM intento WHERE matricula_id = ? AND unidad_id = ?', [sesion.m, unidad.dbId]);
-    if (Number(usados) >= config.evaluacion.intentos) throw new ErrorIntento(409, `Ya usaste tus ${config.evaluacion.intentos} intentos de esta unidad.`);
 
-    await con.query(
-      'INSERT INTO intento (id, matricula_id, unidad_id, banco_version, numero, finalizado, aciertos) VALUES (?, ?, ?, ?, ?, NOW(), ?)',
-      [attemptId, sesion.m, unidad.dbId, unidad.banco.version, Number(usados) + 1, aciertos]);
-    await con.query('INSERT INTO respuesta (intento_id, pregunta_id, orden, eleccion, es_correcta) VALUES ?', [filas]);
+    const [previos] = await con.query('SELECT id, numero, finalizado FROM intento WHERE matricula_id = ? AND unidad_id = ? ORDER BY numero', [sesion.m, unidad.dbId]);
+    let intento = previos.find(i => !i.finalizado);
+    const retomado = Boolean(intento);
+    if (!intento) {
+      if (previos.length >= config.evaluacion.intentos) throw new ErrorIntento(409, `Ya usaste tus ${config.evaluacion.intentos} intentos de esta unidad.`);
+      const [vistas] = await con.query(
+        `SELECT DISTINCT p.clave FROM respuesta r JOIN intento i ON i.id = r.intento_id JOIN pregunta p ON p.id = r.pregunta_id
+          WHERE i.matricula_id = ? AND i.unidad_id = ?`, [sesion.m, unidad.dbId]);
+      const activas = [...unidad.banco.preguntas.values()].filter(p => p.activa !== false);
+      const elegidas = sortear(activas, new Set(vistas.map(v => v.clave)), N);
+      intento = { id: crypto.randomUUID(), numero: previos.length + 1 };
+      await con.query('INSERT INTO intento (id, matricula_id, unidad_id, banco_version, numero) VALUES (?, ?, ?, ?, ?)',
+        [intento.id, sesion.m, unidad.dbId, unidad.banco.version, intento.numero]);
+      await con.query('INSERT INTO respuesta (intento_id, pregunta_id, orden) VALUES ?', [elegidas.map((p, i) => [intento.id, p.dbId, i + 1])]);
+    }
+    const preguntas = await preguntasDe(con, intento.id);
+    await con.commit();
+    return {
+      attemptId: intento.id,
+      unitId,
+      numero: Number(intento.numero),
+      retomado,
+      bankVersion: unidad.banco.version,
+      preguntas: preguntas.map(p => ({
+        id: p.clave, categoria: p.categoria, enunciado: p.enunciado, contexto: p.contexto ?? undefined,
+        opciones: p.posiciones.map(original => p.opciones[original]),
+      })),
+    };
+  } catch (e) {
+    await con.rollback();
+    throw e;
+  } finally {
+    con.release();
+  }
+}
+
+/**
+ * Califica un intento abierto por el servidor. El navegador solo envía la posición elegida en cada pregunta.
+ * Repetir el envío (por ejemplo, si falló la red) devuelve el mismo resultado sin contar otro intento.
+ */
+export async function registrarIntento(pool, contenido, sesion, cuerpo, { fetchImpl = fetch } = {}) {
+  const { attemptId, responses } = cuerpo ?? {};
+  if (typeof attemptId !== 'string' || !/^[\w-]{16,64}$/.test(attemptId)) throw new ErrorIntento(400, 'attemptId inválido.');
+
+  const con = await pool.getConnection();
+  let unidad, aciertos, preguntas;
+  try {
+    await con.beginTransaction();
+    const [[intento]] = await con.query(
+      'SELECT i.matricula_id, i.finalizado, i.aciertos, i.unidad_id FROM intento i WHERE i.id = ? FOR UPDATE', [attemptId]);
+    if (!intento) throw new ErrorIntento(409, 'Ese intento no se abrió en la plataforma. Comienza la evaluación de nuevo.');
+    if (intento.matricula_id !== sesion.m) throw new ErrorIntento(409, 'Ese intento pertenece a otra persona.');
+    unidad = [...contenido.unidades.values()].find(u => u.dbId === intento.unidad_id);
+    if (!unidad) throw new ErrorIntento(400, 'Unidad desconocida.');
+    preguntas = await preguntasDe(con, attemptId);
+
+    if (intento.finalizado) {
+      aciertos = Number(intento.aciertos);
+    } else {
+      if (!Array.isArray(responses) || responses.length !== preguntas.length) throw new ErrorIntento(400, `Se esperan ${preguntas.length} respuestas.`);
+      aciertos = 0;
+      for (const [i, p] of preguntas.entries()) {
+        const posicion = responses[i];
+        if (!Number.isInteger(posicion) || posicion < 0 || posicion >= p.opciones.length) throw new ErrorIntento(400, `Opción inválida en la pregunta ${i + 1}.`);
+        p.eleccion = p.posiciones[posicion];
+        p.es_correcta = p.eleccion === p.correcta;
+        if (p.es_correcta) aciertos++;
+        await con.query('UPDATE respuesta SET eleccion = ?, es_correcta = ? WHERE intento_id = ? AND orden = ?', [p.eleccion, p.es_correcta, attemptId, p.orden]);
+      }
+      await con.query('UPDATE intento SET finalizado = NOW(), aciertos = ? WHERE id = ?', [aciertos, attemptId]);
+    }
     await con.commit();
   } catch (e) {
     await con.rollback();
@@ -86,19 +144,29 @@ export async function registrarIntento(pool, contenido, sesion, cuerpo, { fetchI
   } finally {
     con.release();
   }
-  return resultado(pool, contenido, sesion, unidad, aciertos, attemptId, fetchImpl);
+  return resultado(pool, contenido, sesion, unidad, aciertos, attemptId, preguntas, fetchImpl);
 }
 
-async function resultado(pool, contenido, sesion, unidad, aciertos, attemptId, fetchImpl) {
+async function resultado(pool, contenido, sesion, unidad, aciertos, attemptId, preguntas, fetchImpl) {
   const progreso = await progresoDe(pool, contenido, sesion.m);
   const envio = await enviarNotaDe(pool, sesion.m, attemptId, progreso, contenido, fetchImpl);
+  const { restantes } = progreso.unidades[unidad.id];
+  const aprobado = aciertos >= config.evaluacion.aprobarUnidad;
+  // Las respuestas correctas solo salen del servidor al aprobar o al terminar los intentos.
+  const mostrarCorrectas = aprobado || restantes <= 0;
   return {
     unidad: unidad.id,
     aciertos,
-    aprobado: aciertos >= config.evaluacion.aprobarUnidad,
-    restantes: progreso.unidades[unidad.id].restantes,
+    aprobado,
+    restantes,
     nota: progreso.nota,
+    unidades: progreso.unidades,
     envio,
+    revision: preguntas.map(p => ({
+      bien: Boolean(p.es_correcta),
+      elegida: p.posiciones.indexOf(Number(p.eleccion)),
+      ...(mostrarCorrectas && { correcta: p.posiciones.indexOf(Number(p.correcta)), explicacion: p.explicacion ?? '' }),
+    })),
   };
 }
 

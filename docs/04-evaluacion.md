@@ -42,15 +42,15 @@ flowchart TD
 - Unas 30 preguntas por unidad: 3 por cada una de las 10 categorías.
 - Cada pregunta se etiqueta con el criterio de evaluación de la curricular que mide.
 - El sorteo toma una pregunta por categoría; si una categoría no tiene suficientes, completa con otras.
+- El segundo intento usa primero preguntas que la persona no ha visto.
 - Las opciones se barajan en cada intento.
 - Cambiar una pregunta usada crea una nueva versión; la anterior queda inactiva.
 
-## Estado actual (versión estática)
+## Dos modos
 
-Mientras no existe el backend, el curso aplica 8/10 y 2 intentos en el navegador
-(`js/progress.js`) y sortea las preguntas del banco en el navegador (`js/evaluacion.js`).
-Las respuestas correctas solo se muestran al aprobar o al agotar los intentos. Ese control se puede saltar borrando los datos del navegador y las respuestas
-correctas están en el HTML: sirve para probar la experiencia, no como evaluación oficial.
+- **Desde Moodle**: el servidor elige las preguntas, cuenta los intentos y califica. Ver [13 · Banco seguro](13-banco-seguro.md).
+- **Fuera de Moodle** (GitHub Pages, Live Server): modo de práctica con el banco público de `data/banco/`.
+  El resultado queda en el navegador y no cuenta para la nota.
 
 ## Pendiente de decidir
 
